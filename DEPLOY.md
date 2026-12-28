@@ -11,6 +11,16 @@ The supported deployment path is Docker Compose on a Linux host with persistent 
 5. Verify `https://your-domain.example/health` and test a full application lifecycle using sandbox/test data.
 6. Schedule `backup.sh` daily and copy encrypted backups off-host. Perform a restore test before accepting pilot traffic.
 
+## Render container deployment
+
+The repository root `Dockerfile` builds both the Go API and Rust quote engine into one web-service container. Configure the Render web service to use the repository root, Docker runtime, `master` branch, Singapore region and `/health` health check. Set:
+- `DATABASE_URL` — a persistent PostgreSQL connection string (Supabase or paid managed Postgres).
+- `ADMIN_KEY` — long random admin secret.
+- `PARTNER_KEY` — separate long random lender callback secret.
+- `LISTEN_ADDR` — `0.0.0.0:10000`.
+
+Do not use a Render Free Postgres database for ongoing customer data: it expires after 30 days and has no managed backups. A Free web service also sleeps after inactivity, so this setup is for a development preview only.
+
 ## Required before real customers or money
 
 - **Licensed credit partner:** Execute the required agreements, confirm the partner's regulatory status and implement its authenticated application decision and disbursement callbacks. The local affordability calculation is only a preliminary estimate, not a credit decision.
