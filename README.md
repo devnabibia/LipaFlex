@@ -1,22 +1,50 @@
-# LipaFlex (MVP)
-- engine/ (Rust): affordability and instalment schedules, port 8081
-- api/ (Go): checkout, partner callbacks, reminders, settlements, port 8080
-- checkout/ (TypeScript): merchant client demo (Node 22+)
+# LipaFlex
 
-Run, in three terminals:
+LipaFlex is a Kenyan instalment checkout and merchant settlement platform. The current repository is an early-stage MVP with a Go API, a Rust quote/affordability engine, PostgreSQL persistence, a customer checkout and a merchant dashboard.
 
-    cd engine && cargo run
-    cd api && DATABASE_URL=postgres://... ADMIN_KEY=a PARTNER_KEY=p go run .
-    # create a merchant: POST /merchants with X-API-Key: a and {"name":"Shop"}
-    MERCHANT_KEY=<api_key> node --experimental-strip-types checkout/checkout.ts
+## Current architecture
 
-Before real use: a real partner integration, SMS, TLS, legal review.
+- **Go API** — merchant onboarding, quotes, checkout applications, lender callbacks, payment posting, cancellations and settlements.
+- **Rust engine** — instalment schedule generation and a preliminary affordability check. It does not make a regulated credit decision.
+- **PostgreSQL** — merchants, plans, instalments, payments and audit events.
+- **Web** — responsive customer checkout at `/` and merchant portal at `/dashboard`.
 
-Shop checkout screen: http://localhost:8080
+All monetary values crossing the API and engine are integer KES cents. The checkout displays the total and schedule before accepting the customer's explicit acceptance.
 
-## One-command start (Docker)
-    bash start.sh
-Create a shop key (ADMIN_KEY is in .env):
+## Run locally
 
-    curl -H "X-API-Key: <ADMIN_KEY>" -d '{"name":"Shop"}' http://localhost:8080/merchants
-Merchant dashboard: http://localhost:8080/dashboard
+Requirements: Docker Compose (recommended), or Go 1.22+, Rust/Cargo and PostgreSQL 16.
+
+1. Create a local `.env` file:
+
+```env
+DB_PASSWORD=change-this-local-password
+ADMIN_KEY=replace-with-a-long-random-admin-secret
+PARTNER_KEY=replace-with-a-long-random-partner-secret
+```
+
+2. Start the stack:
+
+```bash
+docker compose up --build
+```
+
+3. Open:
+- Customer checkout: http://localhost:8080
+- Merchant portal: http://localhost:8080/dashboard
+- Health: http://localhost:8080/health
+
+4. Create a merchant from a trusted terminal. The API key is returned once; store it securely:
+
+```bash
+curl -X POST http://localhost:8080/merchants \
+  -H "X-API-Key: $ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Demo Shop"}'
+```
+
+For local manual setup without Docker, start PostgreSQL, run `cargo run` inside `engine/`, then run the Go API from `api/` with `DATABASE_URL`, `ADMIN_KEY` and `PARTNER_KEY` set. Set `LISTEN_ADDR=0.0.0.0:8080` when the API must accept traffic from outside its process/container.
+
+## Important production boundary
+
+This repository is **not ready to handle live customer lending or money**. Before a public launch, complete the items in [DEPLOY.md](DEPLOY.md), especially licensed lender contracting and integration, payment-provider verification, SMS delivery, customer-data protection, legal review, operational monitoring and security testing. Never collect or store customer M-Pesa PINs or OTPs.
