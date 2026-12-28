@@ -118,7 +118,14 @@ func checkout(w http.ResponseWriter, r *http.Request, merchantID int64) {
 		Consent     bool   `json:"consent"`
 		Accepted    int64  `json:"accepted_total"`
 	}
-	if json.NewDecoder(r.Body).Decode(&in) != nil || !phoneRe.MatchString(in.Phone) || !in.Consent {
+	if json.NewDecoder(r.Body).Decode(&in) != nil {
+		fail(w, 400, "invalid application")
+		return
+	}
+	if session, ok := checkoutSessionFromRequest(r); ok {
+		in.Price, in.Months = session.Price, session.Months
+	}
+	if !phoneRe.MatchString(in.Phone) || !in.Consent {
 		fail(w, 400, "a 254 phone number and customer consent are required")
 		return
 	}
@@ -351,6 +358,10 @@ func main() {
 			remind(now)
 		}
 	}()
+	http.HandleFunc("GET /checkout", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(page)
+	})
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(page)
@@ -363,6 +374,10 @@ func main() {
 		reply(w, 200, map[string]string{"status": "ok"})
 	})
 	http.HandleFunc("POST /merchants", auth("ADMIN_KEY", createMerchant))
+	http.HandleFunc("POST /checkout-links", merchant(createCheckoutLink))
+	http.HandleFunc("GET /checkout-sessions/{token}", getCheckoutSession)
+	http.HandleFunc("POST /checkout-sessions/{token}/quotes", checkoutSession(quote))
+	http.HandleFunc("POST /checkout-sessions/{token}/applications", checkoutSession(checkout))
 	http.HandleFunc("GET /dashboard", dashboard)
 	http.HandleFunc("GET /plans", merchant(merchantPlans))
 	http.HandleFunc("POST /plans/{id}/cancel", merchant(cancelPending))
