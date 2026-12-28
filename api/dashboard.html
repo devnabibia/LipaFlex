@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>LipaFlex merchant</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef4f3;--ink:#10302e;--card:#fff;--line:#b9cfcc;--act:#00695f;--on:#fff;--bad:#a8233a}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f1e;--ink:#e4f2f0;--card:#153230;--line:#3b5c59;--act:#6fd6c4;--on:#06201d;--bad:#ff9aaa}}
+body{margin:0 auto;padding:20px;max-width:420px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+label{display:block;margin-top:12px}
+input,select,button{box-sizing:border-box;width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+.check{display:flex;gap:10px}.check input{width:auto}
+button{margin-top:16px;background:var(--act);color:var(--on);font-weight:700;border:0}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0}[hidden]{display:none}
+#err{color:var(--bad)}
+#slip{background:var(--card);padding:16px;margin-top:20px;border-top:4px dashed var(--line);border-bottom:4px dashed var(--line);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;padding:6px 0}
+</style></head><body>
+<h1>Your sales</h1>
+<form id="f"><label>Shop API key<input id="key" type="password" required autocomplete="off"></label><button>Show sales</button></form>
+<p id="err" role="alert"></p><div id="slip" role="status" hidden></div>
+<script>
+const f=document.getElementById('f'),err=document.getElementById('err'),slip=document.getElementById('slip');
+const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{minimumFractionDigits:2});
+const row=(a,b)=>{const d=document.createElement('div');d.className='row';for(const t of[a,b]){const s=document.createElement('span');s.textContent=t;d.append(s)}slip.append(d)};
+const names={pending_partner:'Waiting',active:'Approved',completed:'Paid off',declined:'Declined',cancelled:'Cancelled'};
+async function get(url){
+  const r=await fetch(url,{headers:{'X-API-Key':document.getElementById('key').value}});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);return d;
+}
+f.onsubmit=async e=>{
+  e.preventDefault();err.textContent='';slip.hidden=true;
+  try{
+    const [s,plans]=await Promise.all([get('/settlements'),get('/plans')]);
+    slip.replaceChildren();
+    row('Approved sales',kes(s.gross));row('LipaFlex commission',kes(s.commission));row('Owed to you by lender',kes(s.net));
+    row('Waiting for approval (latest 100)',plans.filter(p=>p.status==='pending_partner').length);
+    row('Overdue (latest 100)',plans.filter(p=>p.overdue).length);
+    for(const p of plans){
+      row(p.date+' · '+p.phone.slice(0,6)+'***'+p.phone.slice(-3)+' · '+(p.overdue?'Overdue':names[p.status]||p.status),kes(p.price));
+    if(p.status==='pending_partner'){
+      const b=document.createElement('button');b.type='button';b.textContent='Cancel application';
+      b.onclick=async()=>{
+        if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to cancel';return}
+        b.disabled=true;
+        const r=await fetch('/plans/'+p.id+'/cancel',{method:'POST',headers:{'X-API-Key':document.getElementById('key').value}});
+        if(r.ok)f.requestSubmit();else{err.textContent=(await r.json()).error;b.disabled=false}
+      };
+      slip.append(b);
+    }
+    }
+    slip.hidden=false;
+  }catch(x){err.textContent=x.message}
+};
+</script></body></html>
