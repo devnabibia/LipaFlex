@@ -1,53 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>LipaFlex merchant</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102A43"><title>LipaFlex — Merchant dashboard</title>
 <style>
-:root{color-scheme:light dark;--bg:#eef4f3;--ink:#10302e;--card:#fff;--line:#b9cfcc;--act:#00695f;--on:#fff;--bad:#a8233a}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1f1e;--ink:#e4f2f0;--card:#153230;--line:#3b5c59;--act:#6fd6c4;--on:#06201d;--bad:#ff9aaa}}
-body{margin:0 auto;padding:20px;max-width:420px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-label{display:block;margin-top:12px}
-input,select,button{box-sizing:border-box;width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
-.check{display:flex;gap:10px}.check input{width:auto}
-button{margin-top:16px;background:var(--act);color:var(--on);font-weight:700;border:0}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-fieldset{border:0;padding:0;margin:0}[hidden]{display:none}
-#err{color:var(--bad)}
-#slip{background:var(--card);padding:16px;margin-top:20px;border-top:4px dashed var(--line);border-bottom:4px dashed var(--line);font-variant-numeric:tabular-nums}
-.row{display:flex;justify-content:space-between;padding:6px 0}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#102a43;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0}.top{height:72px;background:#fff;border-bottom:1px solid #e3eaf1;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1120px)/2))}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px}.brand span{color:#12a89a}.tag{font-size:12px;color:#07877d;background:#e5f7f4;padding:8px 12px;border-radius:50px;font-weight:750}
+main{max-width:1120px;margin:36px auto;padding:0 22px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}h1{font-size:30px;letter-spacing:-1px;margin:0}.sub{color:#73869a;margin:7px 0 0;font-size:14px}
+.panel{background:#fff;border:1px solid #e2e9f0;border-radius:16px;padding:24px;box-shadow:0 8px 28px #102a4308;margin-bottom:20px}
+form{display:flex;gap:12px;max-width:540px}input,button{font:inherit;border-radius:9px;height:46px}input{border:1px solid #d7e0e9;padding:0 13px;flex:1;min-width:0}input:focus{outline:3px solid #0b9d9122;border-color:#0b9d91}button{border:0;background:#102a43;color:white;padding:0 19px;font-weight:750;cursor:pointer}button:hover{background:#173d60}button:disabled{opacity:.55}
+#err{color:#b4233d;font-size:13px;min-height:20px;margin:12px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.metric{background:#fff;border:1px solid #e2e9f0;border-radius:14px;padding:19px}.metric small{display:block;color:#73869a;font-size:12px;font-weight:650}.metric strong{display:block;font-size:23px;letter-spacing:-.6px;margin-top:8px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;color:#73869a;font-size:11px;letter-spacing:.8px;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid #e5ebf1}td{padding:15px 12px;border-bottom:1px solid #edf1f5;font-size:13px}tbody tr:last-child td{border-bottom:0}.status{display:inline-block;border-radius:40px;padding:5px 9px;font-size:11px;font-weight:750;background:#eef2f6;color:#53687c}.active,.completed{background:#e5f7f0;color:#087f55}.pending_partner{background:#fff5df;color:#946200}.declined,.cancelled{background:#fcebed;color:#b4233d}.empty{text-align:center;padding:35px;color:#8292a2;font-size:14px}
+#results[hidden]{display:none}.actions button{height:32px;padding:0 10px;font-size:11px;background:#fff;color:#b4233d;border:1px solid #f1cbd1}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.top{height:62px;padding:0 16px}main{padding:0 14px;margin:24px auto}.panel{padding:17px}form{flex-direction:column}form button{width:100%}.metrics{gap:9px}.metric{padding:14px}.metric strong{font-size:19px}h1{font-size:26px}}
 </style></head><body>
-<h1>Your sales</h1>
-<form id="f"><label>Shop API key<input id="key" type="password" required autocomplete="off"></label><button>Show sales</button></form>
-<p id="err" role="alert"></p><div id="slip" role="status" hidden></div>
+<header class="top"><div class="brand">Lipa<span>Flex</span></div><div class="tag">MERCHANT PORTAL</div></header>
+<main><div class="heading"><div><h1>Merchant overview</h1><p class="sub">Track instalment sales, applications and settlements.</p></div></div>
+<section class="panel"><h2 style="font-size:16px;margin:0 0 7px">Sign in to your shop</h2><p class="sub" style="margin:0 0 15px">Use your private merchant API key to access your sales.</p><form id="f"><input id="key" type="password" required autocomplete="current-password" placeholder="Merchant API key" aria-label="Merchant API key"><button id="load">Open dashboard</button></form><p id="err" role="alert"></p></section>
+<section id="results" hidden>
+<div class="metrics"><div class="metric"><small>Approved purchase value</small><strong id="gross">—</strong></div><div class="metric"><small>LipaFlex commission</small><strong id="fee">—</strong></div><div class="metric"><small>Net settlement</small><strong id="net">—</strong></div><div class="metric"><small>Applications shown</small><strong id="count">—</strong></div></div>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><div><h2 style="font-size:17px;margin:0">Recent applications</h2><p class="sub">Latest 100 applications for this merchant.</p></div><button id="refresh" type="button">Refresh</button></div>
+<div class="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Customer</th><th>Purchase</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden>No applications yet. New customer applications will appear here.</div></div></section>
+</section></main>
 <script>
-const f=document.getElementById('f'),err=document.getElementById('err'),slip=document.getElementById('slip');
-const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{minimumFractionDigits:2});
-const row=(a,b)=>{const d=document.createElement('div');d.className='row';for(const t of[a,b]){const s=document.createElement('span');s.textContent=t;d.append(s)}slip.append(d)};
-const names={pending_partner:'Waiting',active:'Approved',completed:'Paid off',declined:'Declined',cancelled:'Cancelled'};
-async function get(url){
-  const r=await fetch(url,{headers:{'X-API-Key':document.getElementById('key').value}});
-  const d=await r.json();if(!r.ok)throw new Error(d.error);return d;
-}
-f.onsubmit=async e=>{
-  e.preventDefault();err.textContent='';slip.hidden=true;
-  try{
-    const [s,plans]=await Promise.all([get('/settlements'),get('/plans')]);
-    slip.replaceChildren();
-    row('Approved sales',kes(s.gross));row('LipaFlex commission',kes(s.commission));row('Owed to you by lender',kes(s.net));
-    row('Waiting for approval (latest 100)',plans.filter(p=>p.status==='pending_partner').length);
-    row('Overdue (latest 100)',plans.filter(p=>p.overdue).length);
-    for(const p of plans){
-      row(p.date+' · '+p.phone.slice(0,6)+'***'+p.phone.slice(-3)+' · '+(p.overdue?'Overdue':names[p.status]||p.status),kes(p.price));
-    if(p.status==='pending_partner'){
-      const b=document.createElement('button');b.type='button';b.textContent='Cancel application';
-      b.onclick=async()=>{
-        if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to cancel';return}
-        b.disabled=true;
-        const r=await fetch('/plans/'+p.id+'/cancel',{method:'POST',headers:{'X-API-Key':document.getElementById('key').value}});
-        if(r.ok)f.requestSubmit();else{err.textContent=(await r.json()).error;b.disabled=false}
-      };
-      slip.append(b);
-    }
-    }
-    slip.hidden=false;
-  }catch(x){err.textContent=x.message}
-};
+const f=document.getElementById('f'),err=document.getElementById('err'),results=document.getElementById('results'),tbody=document.getElementById('rows'),empty=document.getElementById('empty'),load=document.getElementById('load');
+const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const labels={pending_partner:'Awaiting lender',active:'Active',completed:'Paid off',declined:'Declined',cancelled:'Cancelled'};
+async function get(url){const r=await fetch(url,{headers:{'X-API-Key':document.getElementById('key').value}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to load data');return d}
+async function refresh(){err.textContent='';load.disabled=true;load.textContent='Loading…';try{const [s,plans]=await Promise.all([get('/settlements'),get('/plans')]);document.getElementById('gross').textContent=kes(s.gross);document.getElementById('fee').textContent=kes(s.commission);document.getElementById('net').textContent=kes(s.net);document.getElementById('count').textContent=plans.length;tbody.replaceChildren();empty.hidden=plans.length!==0;for(const p of plans){const tr=document.createElement('tr');const values=[p.id.slice(0,8).toUpperCase(),p.date,p.phone.slice(0,6)+'•••'+p.phone.slice(-3),kes(p.price),kes(p.balance)];for(const value of values){const td=document.createElement('td');td.textContent=value;tr.append(td)}const status=document.createElement('td'),badge=document.createElement('span');badge.className='status '+p.status;badge.textContent=labels[p.status]||p.status;status.append(badge);tr.append(status);const action=document.createElement('td');if(p.status==='pending_partner'){const b=document.createElement('button');b.className='cancel';b.type='button';b.textContent='Cancel';b.onclick=async()=>{if(!confirm('Cancel this pending application?'))return;b.disabled=true;try{const r=await fetch('/plans/'+encodeURIComponent(p.id)+'/cancel',{method:'POST',headers:{'X-API-Key':document.getElementById('key').value}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not cancel');await refresh()}catch(e){err.textContent=e.message;b.disabled=false}};action.className='actions';action.append(b)}tr.append(action);tbody.append(tr)}results.hidden=false}catch(e){err.textContent=e.message;results.hidden=true}finally{load.disabled=false;load.textContent='Open dashboard'}}
+f.onsubmit=e=>{e.preventDefault();refresh()};document.getElementById('refresh').onclick=refresh;
 </script></body></html>
