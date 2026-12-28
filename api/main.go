@@ -49,6 +49,9 @@ var page []byte
 //go:embed home.html
 var homePage []byte
 
+//go:embed help.html
+var helpPage []byte
+
 var db *sql.DB
 
 func hash(key string) string {
@@ -416,6 +419,10 @@ func main() {
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(homePage)
+	})
+	http.HandleFunc("GET /help", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(helpPage)
 	})
 	http.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		if db.Ping() != nil {

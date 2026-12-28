@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2a5b"><title>LipaFlex — Merchant dashboard</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>LipaFlex — Merchant dashboard</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Crect%20x%3D%221%22%20y%3D%2217%22%20width%3D%227%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%230d9488%22/%3E%3Crect%20x%3D%2210.5%22%20y%3D%229%22%20width%3D%227%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22%231663c7%22/%3E%3Crect%20x%3D%2220%22%20y%3D%221%22%20width%3D%227%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%230d9488%22/%3E%3C/svg%3E">
 <style>
 :root{font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;color:#0b2a5b;background:#eef4fb}
 *{box-sizing:border-box}body{margin:0}.top{height:72px;background:#fff;border-bottom:1px solid #e3eaf1;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1120px)/2))}
@@ -14,8 +14,15 @@ form{display:flex;gap:12px;max-width:540px}form.stack{flex-direction:column}form
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:480px){.top{height:62px;padding:0 16px}main{padding:0 14px;margin:24px auto}.panel{padding:17px}form{flex-direction:column}form button{width:100%}.metrics{gap:9px}.metric{padding:14px}.metric strong{font-size:19px}h1{font-size:26px}}
 header,.top{background:#0b2a5b;border:0;color:#fff}.brand span{color:#ffb627}.tag{background:#ffb627;color:#0b2a5b}button{border-radius:40px}
+/* brand: white header, dark blue lettering, blue and teal */
+header,.top{background:#fff;color:#0b2a5b;border-bottom:3px solid #0d9488}
+.brand,.brand b,.brand span{color:#0b2a5b!important}
+.tag{background:#e0f5f3;color:#0b6e66}
+.btn{background:#1663c7;color:#fff}
+.hero{background:#eef4fb;color:#0b2a5b}.calc{border:2px solid #cddcef}
+:focus-visible{outline-color:#0d9488}
 </style></head><body>
-<header class="top"><a class="brand" href="/" style="color:inherit;text-decoration:none">Lipa<span>Flex</span></a><div class="tag">MERCHANT PORTAL</div></header>
+<header class="top"><a class="brand" href="/" style="color:inherit;text-decoration:none"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="vertical-align:-6px;margin-right:8px"><rect x="1" y="17" width="7" height="10" rx="2" fill="#0d9488"/><rect x="10.5" y="9" width="7" height="18" rx="2" fill="#1663c7"/><rect x="20" y="1" width="7" height="26" rx="2" fill="#0d9488"/></svg>Lipa<span>Flex</span></a><div class="tag">MERCHANT PORTAL</div></header>
 <main><div class="heading"><div><h1>Merchant overview</h1><p class="sub">Track instalment sales, applications and settlements.</p></div></div>
 <section class="panel" id="authPanel"><h2 id="authTitle" style="font-size:16px;margin:0 0 15px">Sign in to your shop</h2>
 <form id="authForm" class="stack"><input id="shop" placeholder="Shop name" aria-label="Shop name" maxlength="100" hidden><input id="apiKey" type="password" placeholder="Merchant API key" aria-label="Merchant API key" hidden><input id="email" type="email" required autocomplete="email" placeholder="Email" aria-label="Email"><input id="password" type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" maxlength="128"><button id="authButton">Sign in</button></form>
