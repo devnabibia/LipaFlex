@@ -354,3 +354,13 @@ func setStatus(status string) http.HandlerFunc {
 		reply(w, 200, map[string]string{"status": status})
 	}
 }
+
+func resendVerification(w http.ResponseWriter,r *http.Request) {
+	var in struct{Email string `json:"email"`}
+	if json.NewDecoder(r.Body).Decode(&in)!=nil { fail(w,400,"email required");return }
+	in.Email=strings.ToLower(strings.TrimSpace(in.Email))
+	var verified bool
+	err:=db.QueryRow(`SELECT email_verified FROM merchants WHERE email=$1`,in.Email).Scan(&verified)
+	if err==nil && !verified { _=sendAccountToken(in.Email,"verify","Verify your LipaFlex merchant email","Confirm your email address to complete registration.") }
+	reply(w,200,map[string]string{"status":"if verification is required, a link has been sent"})
+}
