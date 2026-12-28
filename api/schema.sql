@@ -56,3 +56,6 @@ CREATE INDEX IF NOT EXISTS goals_merchant_idx ON goals (merchant_id, created_at 
 CREATE TABLE IF NOT EXISTS goal_deposits (ref text PRIMARY KEY, goal_id text NOT NULL REFERENCES goals,
   amount bigint NOT NULL, at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE goals ADD COLUMN IF NOT EXISTS refund_ref text UNIQUE;
+-- Late fees apply only to plans accepted after this change (existing rows keep 0).
+ALTER TABLE plans ADD COLUMN IF NOT EXISTS late_fee_bps int NOT NULL DEFAULT 0;
+ALTER TABLE instalments ADD COLUMN IF NOT EXISTS late_fee bigint NOT NULL DEFAULT 0;

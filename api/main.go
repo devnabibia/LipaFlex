@@ -179,8 +179,8 @@ func checkout(w http.ResponseWriter, r *http.Request, merchantID int64) {
 		return
 	}
 	defer tx.Rollback()
-	err = tx.QueryRow(`INSERT INTO plans (merchant_id, phone, price, total) VALUES ($1,$2,$3,$4) RETURNING id`,
-		merchantID, p.Phone, p.Price, p.Total).Scan(&p.ID)
+	err = tx.QueryRow(`INSERT INTO plans (merchant_id, phone, price, total, late_fee_bps) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+		merchantID, p.Phone, p.Price, p.Total, lateFeeBps).Scan(&p.ID)
 	for _, i := range p.Instalments {
 		if err == nil {
 			_, err = tx.Exec(`INSERT INTO instalments (plan_id, number, due, amount) VALUES ($1,$2,$3,$4)`, p.ID, i.Number, i.Due, i.Amount)
@@ -401,9 +401,11 @@ func main() {
 	}
 	go func() {
 		purgeSessions()
+		applyLateFees()
 		remind(time.Now())
 		for now := range time.Tick(time.Hour) {
 			purgeSessions()
+			applyLateFees()
 			remind(now)
 		}
 	}()
