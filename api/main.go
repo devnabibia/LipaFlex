@@ -374,7 +374,7 @@ func main() {
 	http.HandleFunc("POST /plans/{id}/decline", auth("PARTNER_KEY", decline))
 	http.HandleFunc("POST /plans/{id}/activate", auth("PARTNER_KEY", activate))
 	http.HandleFunc("POST /plans/{id}/payments", auth("PARTNER_KEY", payment))
-	srv := &http.Server{Addr: cmp.Or(os.Getenv("LISTEN_ADDR"), "127.0.0.1:8080"),
+	srv := &http.Server{Addr: cmp.Or(os.Getenv("LISTEN_ADDR"), "0.0.0.0:8080"),
 		ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: time.Minute}
 	srv.Handler = guard(http.DefaultServeMux)
 	log.Fatal(srv.ListenAndServe())
