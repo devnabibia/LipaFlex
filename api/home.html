@@ -24,8 +24,9 @@ footer{padding:28px 0;font-size:13px;color:#4d6285}
 @media(max-width:760px){.hero .wrap,.cols{grid-template-columns:1fr}nav .hide{display:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:32px}li{margin-bottom:10px;line-height:1.5}details{border-bottom:1px solid #cddcef;padding:14px 0}summary{font-weight:700;cursor:pointer}
 @media(max-width:760px){.two{grid-template-columns:1fr}.brand{font-size:19px}nav{gap:10px;font-size:13px}nav .btn{padding:8px 10px}}
+header .wrap{height:auto;min-height:68px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}nav{flex-wrap:wrap}section[id]{scroll-margin-top:12px}
 </style></head><body>
-<header><div class="wrap"><div class="brand">Lipa<b>Flex</b></div><nav><a class="hide" href="#how">How it works</a><a href="#start">Get started</a><a href="#faq">FAQs</a><a class="hide" href="#shops">For shops</a><a class="btn" href="/dashboard">Shop sign in</a></nav></div></header>
+<header><div class="wrap"><div class="brand">Lipa<b>Flex</b></div><nav><a href="#how">How it works</a><a href="#shops">For shops</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="/dashboard">Shop sign in</a><a class="btn" href="#saving">Start saving</a></nav></div></header>
 <div class="hero"><div class="wrap">
 <div><h1>Get it now.<br>Lipa pole pole.</h1><p>Split a purchase into monthly payments at a participating shop. You see the fee, the total and every due date before you apply.</p><a class="btn" href="#how">See how it works</a></div>
 <div class="calc"><label for="price">What does it cost? (KES)</label><input id="price" type="number" min="1" max="10000000" value="30000" inputmode="numeric">
@@ -38,7 +39,7 @@ footer{padding:28px 0;font-size:13px;color:#4d6285}
 <div><h3>Check the plan</h3><p>Open the link, review the cost and dates, then send your application.</p></div>
 <div><h3>Wait for approval</h3><p>The credit partner reviews it. Once approved, you pay in monthly instalments.</p></div>
 </div></div></section>
-<section class="plain"><div class="wrap"><h2>Prefer not to borrow? Save first</h2><p>Ask a participating shop for a savings plan. Pay towards the item at your own pace and collect it once it is fully paid, with no interest.</p></div></section>
+<section class="plain" id="saving"><div class="wrap"><h2>Prefer not to borrow? Save first</h2><p>Ask a participating shop for a savings plan. Pay towards the item at your own pace and collect it once it is fully paid, with no interest.</p><a class="btn" href="#start">How to start saving</a></div></section>
 <section class="plain" id="start"><div class="wrap"><h2>Get started</h2><div class="two">
 <div><h3>Shoppers</h3><ol>
 <li>Visit a participating shop and choose your item.</li>
@@ -69,6 +70,7 @@ footer{padding:28px 0;font-size:13px;color:#4d6285}
 <details><summary>What if a customer’s code is wrong?</summary><p>Check it with the customer. After five wrong entries the plan is locked for collection.</p></details>
 </div></section>
 <section class="plain shops" id="shops"><div class="wrap"><h2>Sell more, in instalments</h2><p>Create checkout links, follow applications and see your settlements in one dashboard. LipaFlex takes a 3% commission on approved sales.</p><a class="btn" href="/dashboard">Create a shop account</a></div></section>
+<section class="plain" id="about"><div class="wrap"><h2>About us</h2><p>LipaFlex helps shoppers in Kenya pay at their own pace: save towards an item and collect it once paid, or apply to pay in monthly instalments through a credit partner.</p><p>Call <a href="tel:+254742672485">0742672485</a> or email <a href="mailto:nangendodennis@gmail.com">nangendodennis@gmail.com</a>.</p></div></section>
 <footer><div class="wrap">LipaFlex. Never share your M-Pesa PIN or OTP with anyone.<br>Need help? Call <a href="tel:+254742672485">0742672485</a> or email <a href="mailto:nangendodennis@gmail.com">nangendodennis@gmail.com</a>.</div></footer>
 <script>
 const $=id=>document.getElementById(id);let months=3;
