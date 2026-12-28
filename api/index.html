@@ -36,20 +36,20 @@ header,.top{background:#fff;color:#0b2a5b;border-bottom:3px solid #0d9488}
 :focus-visible{outline-color:#0d9488}
 </style></head><body>
 <header><a class="brand" href="/" style="color:inherit;text-decoration:none"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="vertical-align:-6px;margin-right:8px"><rect x="1" y="17" width="7" height="10" rx="2" fill="#0d9488"/><rect x="10.5" y="9" width="7" height="18" rx="2" fill="#1663c7"/><rect x="20" y="1" width="7" height="26" rx="2" fill="#0d9488"/></svg>Lipa<span>Flex</span></a></header>
-<main><section class="intro"><div class="eyebrow">Secure merchant checkout</div><h1>Pay in steps.<br>Stay in control.</h1><p class="lead">Review your purchase, see every instalment and the total cost, then decide whether to apply. Your application is sent to the participating credit partner for review.</p></section>
-<section class="card"><h2 id="merchant">Loading checkout…</h2><p class="muted">Review your purchase details before continuing.</p>
+<main><section class="intro"><div class="eyebrow">Secure checkout</div><h1>Pay in steps.<br>Stay in control.</h1><p class="lead">Check your payment plan and apply.</p></section>
+<section class="card"><h2 id="merchant">Loading checkout…</h2><p class="muted">Check your purchase.</p>
 <div class="summary"><small>Purchase amount</small><strong id="price">—</strong><div class="meta" id="period">—</div></div>
-<button id="see" type="button" disabled>Calculate repayment plan</button>
+<button id="see" type="button" disabled>View payment plan</button>
 <div id="slip" hidden></div>
 <form id="apply" hidden>
 <label for="phone">M-Pesa phone number</label><input id="phone" type="tel" pattern="254[0-9]{9}" placeholder="254712345678" required>
 <label for="income">Monthly income (KES)</label><input id="income" type="number" min="1" step="0.01" required>
-<label for="obligations">Existing monthly repayments (KES)</label><input id="obligations" type="number" min="0" step="0.01" value="0" required>
-<label class="consent"><input type="checkbox" id="costConsent" required><span>I accept the total cost and repayment dates shown above, and a one-time late fee of 10% on any instalment not paid by its due date.</span></label>
-<label class="consent"><input type="checkbox" id="dataConsent" required><span>I consent to my details being shared with the credit partner for an affordability assessment.</span></label>
+<label for="obligations">Monthly repayments (KES)</label><input id="obligations" type="number" min="0" step="0.01" value="0" required>
+<label class="consent"><input type="checkbox" id="costConsent" required><span>I accept the total cost, due dates and 10% late fee.</span></label>
+<label class="consent"><input type="checkbox" id="dataConsent" required><span>I agree to share my details for assessment.</span></label>
 <button id="submit">Submit application</button>
 </form><p id="err" role="alert"></p></section></main>
-<footer>Need help? Call <a href="tel:+254742672485">0742672485</a> or email <a href="mailto:nangendodennis@gmail.com">nangendodennis@gmail.com</a>.<br>© <span id="year"></span> LipaFlex · Credit approval is made by the participating lender.</footer>
+<footer>Need help? Call <a href="tel:+254742672485">0742672485</a> or email <a href="mailto:nangendodennis@gmail.com">nangendodennis@gmail.com</a>.<br>© <span id="year"></span> LipaFlex · Credit approval by lender.</footer>
 <script>
 const token=new URLSearchParams(location.search).get('token'),err=document.getElementById('err'),slip=document.getElementById('slip'),form=document.getElementById('apply'),see=document.getElementById('see'),submit=document.getElementById('submit');
 document.getElementById('year').textContent=new Date().getFullYear();
@@ -58,7 +58,7 @@ const row=(a,b,total=false)=>{const d=document.createElement('div');d.className=
 let session=null,quoted=null;
 async function request(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong.');return d}
 async function init(){if(!token){err.textContent='Open the secure checkout link provided by the merchant.';document.getElementById('merchant').textContent='Checkout link required';return}try{const r=await fetch('/checkout-sessions/'+encodeURIComponent(token));const d=await r.json();if(!r.ok)throw new Error(d.error||'This checkout link is unavailable.');session=d;document.getElementById('merchant').textContent=d.merchant;document.getElementById('price').textContent=kes(d.price);document.getElementById('period').textContent=d.months+' monthly instalments · Link expires '+new Date(d.expires_at).toLocaleString();see.disabled=false}catch(e){err.textContent=e.message;document.getElementById('merchant').textContent='Checkout unavailable'}}
-see.onclick=async()=>{err.textContent='';see.disabled=true;see.textContent='Calculating…';try{quoted=await request('/checkout-sessions/'+encodeURIComponent(token)+'/quotes',{});slip.replaceChildren();row('Purchase amount',kes(quoted.price));row('Service fee',kes(quoted.fee));row('Total repayment',kes(quoted.total),true);quoted.instalments.forEach(i=>row('Instalment '+i.number+' · '+i.due,kes(i.amount)));slip.hidden=false;form.hidden=false}catch(e){err.textContent=e.message}finally{see.disabled=false;see.textContent='Recalculate repayment plan'}};
+see.onclick=async()=>{err.textContent='';see.disabled=true;see.textContent='Calculating…';try{quoted=await request('/checkout-sessions/'+encodeURIComponent(token)+'/quotes',{});slip.replaceChildren();row('Purchase amount',kes(quoted.price));row('Service fee',kes(quoted.fee));row('Total repayment',kes(quoted.total),true);quoted.instalments.forEach(i=>row('Instalment '+i.number+' · '+i.due,kes(i.amount)));slip.hidden=false;form.hidden=false}catch(e){err.textContent=e.message}finally{see.disabled=false;see.textContent='View payment plan'}};
 form.onsubmit=async e=>{e.preventDefault();err.textContent='';if(!quoted){err.textContent='Calculate and review the plan first.';return}if(!form.reportValidity())return;const body={phone:document.getElementById('phone').value,income:Math.round(Number(document.getElementById('income').value)*100),obligations:Math.round(Number(document.getElementById('obligations').value)*100),consent:document.getElementById('costConsent').checked&&document.getElementById('dataConsent').checked,accepted_total:quoted.total};submit.disabled=true;submit.textContent='Submitting…';try{const p=await request('/checkout-sessions/'+encodeURIComponent(token)+'/applications',body);form.hidden=true;slip.replaceChildren();row('Application reference',p.id);row('Status','Sent to credit partner',true);row('Purchase amount',kes(p.price));row('Total repayment',kes(p.total));slip.hidden=false;err.textContent='Application submitted. The credit partner will review it and provide a decision.'}catch(e){err.textContent=e.message}finally{submit.disabled=false;submit.textContent='Submit application'}};
 init();
 </script></body></html>
