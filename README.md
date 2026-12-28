@@ -56,4 +56,4 @@ For local manual setup without Docker, start PostgreSQL, run `cargo run` inside 
 
 ## Important production boundary
 
-This repository is **not ready to handle live customer lending or money**. Before a public launch, complete the items in [DEPLOY.md](DEPLOY.md), especially licensed lender contracting and integration, payment-provider verification, SMS delivery, customer-data protection, legal review, operational monitoring and security testing. Never collect or store customer M-Pesa PINs or OTPs.
+This repository is **not ready to handle live customer lending or money**. Before a public launch, complete the items in [DEPLOY.md](DEPLOY.md), especially licensed lender contracting and integration, payment-provider verification, SMS delivery, customer-data protection, legal review, operational monitoring and security testing. See [MPESA_SANDBOX.md](MPESA_SANDBOX.md) for Daraja sandbox onboarding, callback safeguards and the merchant collection-model decision. Never collect or store customer M-Pesa PINs or OTPs.
