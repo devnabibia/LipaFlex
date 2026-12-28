@@ -1,7 +1,7 @@
 package main
 
 import (
-	"crypto/rand"
+	"context"\n\t"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -14,6 +14,10 @@ type checkoutSessionData struct {
 }
 
 type checkoutSessionContextKey struct{}
+
+func withCheckoutSession(r *http.Request, data checkoutSessionData) context.Context {
+	return context.WithValue(r.Context(), checkoutSessionContextKey{}, data)
+}
 
 func checkoutSessionFromRequest(r *http.Request) (checkoutSessionData, bool) {
 	value, ok := r.Context().Value(checkoutSessionContextKey{}).(checkoutSessionData)
