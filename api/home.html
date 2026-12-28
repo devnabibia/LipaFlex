@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2a5b"><title>LipaFlex: lipa pole pole at your favourite shops</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>LipaFlex: lipa pole pole at your favourite shops</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Crect%20x%3D%221%22%20y%3D%2217%22%20width%3D%227%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%230d9488%22/%3E%3Crect%20x%3D%2210.5%22%20y%3D%229%22%20width%3D%227%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22%231663c7%22/%3E%3Crect%20x%3D%2220%22%20y%3D%221%22%20width%3D%227%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%230d9488%22/%3E%3C/svg%3E">
 <style>
 :root{--ink:#0b2a5b;--leaf:#1663c7;--sun:#ffb627;--mist:#eef4fb;font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}
@@ -25,8 +25,15 @@ footer{padding:28px 0;font-size:13px;color:#4d6285}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:32px}li{margin-bottom:10px;line-height:1.5}details{border-bottom:1px solid #cddcef;padding:14px 0}summary{font-weight:700;cursor:pointer}
 @media(max-width:760px){.two{grid-template-columns:1fr}.brand{font-size:19px}nav{gap:10px;font-size:13px}nav .btn{padding:8px 10px}}
 header .wrap{height:auto;min-height:68px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}nav{flex-wrap:wrap}section[id]{scroll-margin-top:12px}
+/* brand: white header, dark blue lettering, blue and teal */
+header,.top{background:#fff;color:#0b2a5b;border-bottom:3px solid #0d9488}
+.brand,.brand b,.brand span{color:#0b2a5b!important}
+.tag{background:#e0f5f3;color:#0b6e66}
+.btn{background:#1663c7;color:#fff}
+.hero{background:#eef4fb;color:#0b2a5b}.calc{border:2px solid #cddcef}
+:focus-visible{outline-color:#0d9488}
 </style></head><body>
-<header><div class="wrap"><div class="brand">Lipa<b>Flex</b></div><nav><a href="#how">How it works</a><a href="#shops">For shops</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="/dashboard">Shop sign in</a><a class="btn" href="#saving">Start saving</a></nav></div></header>
+<header><div class="wrap"><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="vertical-align:-6px;margin-right:8px"><rect x="1" y="17" width="7" height="10" rx="2" fill="#0d9488"/><rect x="10.5" y="9" width="7" height="18" rx="2" fill="#1663c7"/><rect x="20" y="1" width="7" height="26" rx="2" fill="#0d9488"/></svg>Lipa<b>Flex</b></div><nav><a href="#how">How it works</a><a href="#shops">For shops</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="/dashboard">Shop sign in</a><a class="btn" href="#saving">Start saving</a></nav></div></header>
 <div class="hero"><div class="wrap">
 <div><h1>Get it now.<br>Lipa pole pole.</h1><p>Split a purchase into monthly payments at a participating shop. You see the fee, the total and every due date before you apply.</p><a class="btn" href="#how">See how it works</a></div>
 <div class="calc"><label for="price">What does it cost? (KES)</label><input id="price" type="number" min="1" max="10000000" value="30000" inputmode="numeric">
