@@ -22,8 +22,10 @@ h3{margin:0 0 6px;font-size:18px}
 .shops{background:var(--mist)}
 footer{padding:28px 0;font-size:13px;color:#52705f}
 @media(max-width:760px){.hero .wrap,.cols{grid-template-columns:1fr}nav .hide{display:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}li{margin-bottom:10px;line-height:1.5}details{border-bottom:1px solid #cfe2d8;padding:14px 0}summary{font-weight:700;cursor:pointer}
+@media(max-width:760px){.two{grid-template-columns:1fr}.brand{font-size:19px}nav{gap:10px;font-size:13px}nav .btn{padding:8px 10px}}
 </style></head><body>
-<header><div class="wrap"><div class="brand">Lipa<b>Flex</b></div><nav><a class="hide" href="#how">How it works</a><a class="hide" href="#shops">For shops</a><a class="btn" href="/dashboard">Shop sign in</a></nav></div></header>
+<header><div class="wrap"><div class="brand">Lipa<b>Flex</b></div><nav><a class="hide" href="#how">How it works</a><a href="#start">Get started</a><a href="#faq">FAQs</a><a class="hide" href="#shops">For shops</a><a class="btn" href="/dashboard">Shop sign in</a></nav></div></header>
 <div class="hero"><div class="wrap">
 <div><h1>Get it now.<br>Lipa pole pole.</h1><p>Split a purchase into monthly payments at a participating shop. You see the fee, the total and every due date before you apply.</p><a class="btn" href="#how">See how it works</a></div>
 <div class="calc"><label for="price">What does it cost? (KES)</label><input id="price" type="number" min="1" max="10000000" value="30000" inputmode="numeric">
@@ -37,6 +39,31 @@ footer{padding:28px 0;font-size:13px;color:#52705f}
 <div><h3>Wait for approval</h3><p>The credit partner reviews it. Once approved, you pay in monthly instalments.</p></div>
 </div></div></section>
 <section class="plain"><div class="wrap"><h2>Prefer not to borrow? Save first</h2><p>Ask a participating shop for a savings plan. Pay towards the item at your own pace and collect it once it is fully paid, with no interest.</p></div></section>
+<section class="plain" id="start"><div class="wrap"><h2>Get started</h2><div class="two">
+<div><h3>Shoppers</h3><ol>
+<li>Visit a participating shop and choose your item.</li>
+<li>Pick how to pay: a savings plan (save first, collect later) or monthly instalments (subject to approval).</li>
+<li>Give the shop your phone number if you're saving.</li>
+<li>Open the private link from the shop, check the terms and accept or apply.</li></ol></div>
+<div><h3>Shops</h3><ol>
+<li><a href="/dashboard">Create a shop account</a> with your shop name, email and a password of at least 10 characters.</li>
+<li>Wait for LipaFlex to approve your account.</li>
+<li>Sign in and create a savings plan or a checkout link.</li>
+<li>Send the private link to your customer and follow progress in your dashboard.</li></ol></div>
+</div></div></section>
+<section class="plain" id="faq"><div class="wrap"><h2>Questions and answers</h2><h3>Shoppers</h3>
+<details><summary>What is the difference between saving and instalments?</summary><p>With a savings plan you pay first and collect the item once it is fully paid. There is no loan or interest. With instalments, a credit partner must approve you, and a 5% fee is added to the price.</p></details>
+<details><summary>Do I need an account?</summary><p>No. You use the private link the shop sends you. Keep it to yourself.</p></details>
+<details><summary>I lost my savings link. What now?</summary><p>Ask the shop for a new one. The old link stops working.</p></details>
+<details><summary>How long does a checkout link last?</summary><p>An instalment checkout link expires after 24 hours. Ask the shop for another if yours has expired.</p></details>
+<details><summary>How do I collect my item?</summary><p>When your savings plan is fully paid, your page shows a six-digit code. Show it to the shop only when you are collecting.</p></details>
+<details><summary>Can I cancel a savings plan?</summary><p>Yes, any time before you collect. The money you saved is due back to you.</p></details>
+<details><summary>Will LipaFlex ask for my M-Pesa PIN?</summary><p>Never share your PIN or one-time codes with anyone, including a shop or someone claiming to be from LipaFlex.</p></details>
+<h3>Shops</h3>
+<details><summary>What does it cost?</summary><p>LipaFlex takes a 3% commission on approved instalment sales and collected savings plans.</p></details>
+<details><summary>Why can’t I sign in yet?</summary><p>New shop accounts need approval before first sign-in.</p></details>
+<details><summary>What if a customer’s code is wrong?</summary><p>Check it with the customer. After five wrong entries the plan is locked for collection.</p></details>
+</div></section>
 <section class="plain shops" id="shops"><div class="wrap"><h2>Sell more, in instalments</h2><p>Create checkout links, follow applications and see your settlements in one dashboard. LipaFlex takes a 3% commission on approved sales.</p><a class="btn" href="/dashboard">Create a shop account</a></div></section>
 <footer><div class="wrap">LipaFlex. Never share your M-Pesa PIN or OTP with anyone.</div></footer>
 <script>
