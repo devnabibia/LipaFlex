@@ -9,12 +9,12 @@ progress{width:100%;height:18px;accent-color:#0f7a52}button{width:100%;font:inhe
 </style></head><body><header>Lipa<b>Flex</b></header>
 <main><h1 id="item">Loading…</h1><p id="shop"></p><progress id="bar" max="1" value="0" aria-label="Amount saved"></progress><p id="amounts"></p><p id="state" role="status"></p><p id="code"></p>
 <ul id="history"></ul>
-<p id="terms" hidden>You pay at your own pace and collect the item once it is fully paid. No loan and no interest. You can cancel before collecting, and the money you saved is due back to you.</p>
-<button id="accept" hidden>Accept and start saving</button><button id="cancel" hidden>Cancel this plan</button></main>
+<p id="terms" hidden>You pay at your own pace and collect the item once it is fully paid. No loan and no interest. You can cancel before collecting, and the money you saved is refunded within 7 days.</p>
+<button id="accept" hidden>Accept and start saving</button><button id="cancel" hidden>Cancel this plan</button><p>Need help? Call <a href="tel:+254742672485">0742672485</a> or email <a href="mailto:nangendodennis@gmail.com">nangendodennis@gmail.com</a>.</p></main>
 <script>
 const $=id=>document.getElementById(id),base='/saving/'+encodeURIComponent(new URLSearchParams(location.search).get('token')||'');
 const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{maximumFractionDigits:2});
-const text={invited:'Review the terms to start.',saving:'Keep going. Your payments show here once confirmed.',ready:'Fully paid. Show this code at the shop to collect.',collected:'Collected. Enjoy!',cancelled:'This plan is cancelled. Any money saved is due back to you.'};
+const text={invited:'Review the terms to start.',saving:'Keep going. Your payments show here once confirmed.',ready:'Fully paid. Show this code at the shop to collect.',collected:'Collected. Enjoy!',cancelled:'This plan is cancelled. Any money saved is refunded within 7 days.'};
 async function call(url,post){const r=await fetch(url,post?{method:'POST'}:{});const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
 let armed=false;
 async function load(){const g=await call(base);$('item').textContent=g.item;$('shop').textContent='From '+g.merchant+'. Payment reference: '+g.id;$('bar').max=g.price;$('bar').value=g.saved;
