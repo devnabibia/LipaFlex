@@ -51,8 +51,8 @@ footer{text-align:center;color:#8796a7;font-size:12px;padding:25px}
 <label for="phone">M-Pesa phone number</label><input id="phone" name="phone" type="tel" pattern="254[0-9]{9}" placeholder="254712345678" required>
 <label for="income">Monthly income (KES)</label><input id="income" name="income" type="number" min="1" required>
 <label for="obligations">Existing monthly repayments (KES)</label><input id="obligations" name="obligations" type="number" min="0" value="0" required>
-<label class="checkline"><input type="checkbox" id="costConsent" required><span>I have reviewed and accept the total cost and repayment dates shown above.</span></label>
-<label class="checkline"><input type="checkbox" id="dataConsent" required><span>I consent to my details being shared with the credit partner for an affordability assessment.</span></label>
+<label class="checkline"><input type="checkbox" id="costConsent" name="costConsent" required><span>I have reviewed and accept the total cost and repayment dates shown above.</span></label>
+<label class="checkline"><input type="checkbox" id="dataConsent" name="dataConsent" required><span>I consent to my details being shared with the credit partner for an affordability assessment.</span></label>
 <button id="submit">Submit application</button>
 </fieldset></form><p id="err" role="alert"></p></section>
 </main><footer>© <span id="year"></span> LipaFlex · Credit approval is made by the participating lender.</footer>
