@@ -9,3 +9,9 @@ CREATE TABLE IF NOT EXISTS payments (ref text PRIMARY KEY, plan_id text NOT NULL
 CREATE TABLE IF NOT EXISTS audit (id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(),
   ip text NOT NULL, actor text NOT NULL, path text NOT NULL, status int NOT NULL);
 ALTER TABLE plans ADD COLUMN IF NOT EXISTS consented_at timestamptz NOT NULL DEFAULT now();
+
+-- Query-path indexes for merchant reporting and scheduled reminders.
+CREATE INDEX IF NOT EXISTS plans_merchant_recent_idx ON plans (merchant_id, consented_at DESC);
+CREATE INDEX IF NOT EXISTS plans_status_idx ON plans (status);
+CREATE INDEX IF NOT EXISTS instalments_due_idx ON instalments (due) WHERE reminded IS NULL;
+CREATE INDEX IF NOT EXISTS payments_plan_idx ON payments (plan_id);
