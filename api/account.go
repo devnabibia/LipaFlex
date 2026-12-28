@@ -142,6 +142,11 @@ func register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "shop name, valid email and a password of 10 to 128 characters are required")
 		return
 	}
+	// Fail before creating an account when email delivery is not configured.
+	if os.Getenv("RESEND_API_KEY") == "" || os.Getenv("RESEND_FROM_EMAIL") == "" || os.Getenv("APP_BASE_URL") == "" {
+		fail(w, 503, "merchant email is temporarily unavailable; try again later")
+		return
+	}
 	// The API key stays unknown until the merchant generates one.
 	res, err := db.Exec(`INSERT INTO merchants (name, key_hash, email, password_hash, status, email_verified)
 		VALUES ($1,$2,$3,$4,'pending',false) ON CONFLICT DO NOTHING`, in.Name, hash(randomHex(24)), in.Email, hashPassword(in.Password))
