@@ -15,3 +15,14 @@ CREATE INDEX IF NOT EXISTS plans_merchant_recent_idx ON plans (merchant_id, cons
 CREATE INDEX IF NOT EXISTS plans_status_idx ON plans (status);
 CREATE INDEX IF NOT EXISTS instalments_due_idx ON instalments (due) WHERE reminded IS NULL;
 CREATE INDEX IF NOT EXISTS payments_plan_idx ON payments (plan_id);
+
+CREATE TABLE IF NOT EXISTS checkout_sessions (
+  id bigserial PRIMARY KEY,
+  merchant_id bigint NOT NULL REFERENCES merchants,
+  token_hash text UNIQUE NOT NULL,
+  price bigint NOT NULL CHECK (price > 0),
+  months int NOT NULL CHECK (months BETWEEN 1 AND 12),
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS checkout_sessions_expiry_idx ON checkout_sessions (expires_at);
