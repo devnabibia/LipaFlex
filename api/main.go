@@ -463,6 +463,7 @@ func main() {
 	http.HandleFunc("POST /checkout-sessions/{token}/quotes", checkoutSession(quote))
 	http.HandleFunc("POST /checkout-sessions/{token}/applications", checkoutSession(checkout))
 	http.HandleFunc("GET /dashboard", dashboard)
+	http.HandleFunc("GET /admin", adminDashboard)
 	http.HandleFunc("GET /plans", merchant(merchantPlans))
 	http.HandleFunc("POST /plans/{id}/cancel", merchant(cancelPending))
 	http.HandleFunc("POST /plans/{id}/refund", auth("PARTNER_KEY", cancelActive))
