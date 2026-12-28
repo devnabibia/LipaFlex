@@ -143,8 +143,8 @@ func register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The API key stays unknown until the merchant generates one.
-	res, err := db.Exec(`INSERT INTO merchants (name, key_hash, email, password_hash, status)
-		VALUES ($1,$2,$3,$4,'pending') ON CONFLICT DO NOTHING`, in.Name, hash(randomHex(24)), in.Email, hashPassword(in.Password))
+	res, err := db.Exec(`INSERT INTO merchants (name, key_hash, email, password_hash, status, email_verified)
+		VALUES ($1,$2,$3,$4,'pending',false) ON CONFLICT DO NOTHING`, in.Name, hash(randomHex(24)), in.Email, hashPassword(in.Password))
 	if err != nil {
 		fail(w, 500, "database error")
 		return
@@ -153,7 +153,11 @@ func register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "that email is already registered")
 		return
 	}
-	reply(w, 201, map[string]string{"status": "pending"})
+	if err := sendAccountToken(in.Email, "verify", "Verify your LipaFlex merchant email", "Confirm your email address to complete registration."); err != nil {
+		fail(w, 503, "account created, but verification email could not be sent; contact support")
+		return
+	}
+	reply(w, 201, map[string]string{"status": "verification_sent"})
 }
 
 func setSessionCookie(w http.ResponseWriter, r *http.Request, value string, maxAge int) {
@@ -179,12 +183,17 @@ func login(w http.ResponseWriter, r *http.Request) {
 	}
 	var id int64
 	var stored, status string
-	err := db.QueryRow(`SELECT id, password_hash, status FROM merchants WHERE email = $1`, in.Email).Scan(&id, &stored, &status)
+	var verified bool
+	err := db.QueryRow(`SELECT id, password_hash, status, email_verified FROM merchants WHERE email = $1`, in.Email).Scan(&id, &stored, &status, &verified)
 	if err != nil {
 		stored = dummyHash()
 	}
 	if !checkPassword(stored, in.Password) || err != nil {
 		fail(w, 401, "wrong email or password")
+		return
+	}
+	if !verified {
+		fail(w, 403, "verify your email before signing in")
 		return
 	}
 	if status != "active" {
