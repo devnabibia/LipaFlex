@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"cmp"
 	"crypto/rand"
 	"crypto/sha256"
@@ -345,12 +346,29 @@ func remind(now time.Time) {
 }
 
 func main() {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		log.Fatal("DATABASE_URL must be set")
+	}
+
 	var err error
-	if db, err = sql.Open("postgres", os.Getenv("DATABASE_URL")); err != nil {
+	if db, err = sql.Open("postgres", databaseURL); err != nil {
 		log.Fatal(err)
 	}
+	// Keep the pool small for managed PostgreSQL services and serverless
+	// connection poolers such as Neon.
+	db.SetMaxOpenConns(5)
+	db.SetMaxIdleConns(2)
+	db.SetConnMaxLifetime(30 * time.Minute)
+	db.SetConnMaxIdleTime(5 * time.Minute)
+
+	connectCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err = db.PingContext(connectCtx); err != nil {
+		log.Fatalf("connect to PostgreSQL: %v", err)
+	}
 	if _, err = db.Exec(schema); err != nil {
-		log.Fatal(err)
+		log.Fatalf("initialise PostgreSQL schema: %v", err)
 	}
 	go func() {
 		remind(time.Now())
