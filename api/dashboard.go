@@ -5,6 +5,14 @@ import (
 	"net/http"
 )
 
+//go:embed admin.html
+var adminPage []byte
+
+func adminDashboard(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write(adminPage)
+}
+
 //go:embed dashboard.html
 var dashboardPage []byte
 
