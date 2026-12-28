@@ -64,6 +64,7 @@ const add=(label,fn)=>{const b=document.createElement('button');b.type='button';
 const act=(path,body)=>post('/goals/'+encodeURIComponent(g.id)+path,body).then(()=>{$('goalMsg').textContent='Saved.';return loadGoals()}).catch(goalError);
 if(g.status==='ready'){const code=document.createElement('input');code.placeholder='Code';code.size=6;code.inputMode='numeric';code.setAttribute('aria-label','Collection code');td.append(code);add('Hand over',()=>act('/collect',{code:code.value}))}
 if(['invited','saving','ready'].includes(g.status)){let armed=false;add('Cancel',b=>{if(!armed){armed=true;b.textContent='Confirm cancel';return}act('/cancel')})}
+if(g.status!=='collected')add('New link',()=>post('/goals/'+encodeURIComponent(g.id)+'/link').then(d=>{$('goalMsg').textContent='New private link (the old one no longer works): '+location.origin+d.url}).catch(goalError));
 tr.append(td);$('goals').append(tr)}}
 $('goalForm').onsubmit=async e=>{e.preventDefault();try{const d=await post('/goals',{item:$('gItem').value,phone:$('gPhone').value,price:Math.round(Number($('gPrice').value)*100)});e.target.reset();$('goalMsg').textContent='Send this private link to your customer: '+location.origin+d.url;await loadGoals()}catch(x){goalError(x)}};
 $('refresh').onclick=()=>{refresh();loadGoals().catch(goalError)};

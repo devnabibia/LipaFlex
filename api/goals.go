@@ -197,5 +197,5 @@ func merchantGoals(w http.ResponseWriter, _ *http.Request, merchantID int64) {
 
 // refunds lists cancelled plans with money to return.
 func refunds(w http.ResponseWriter, _ *http.Request) {
-	listGoals(w, `SELECT id, phone, item, status, price, saved FROM goals WHERE status = 'cancelled' AND saved > 0 ORDER BY created_at LIMIT 200`)
+	listGoals(w, `SELECT id, phone, item, status, price, saved FROM goals WHERE status = 'cancelled' AND saved > 0 AND refund_ref IS NULL ORDER BY created_at LIMIT 200`)
 }

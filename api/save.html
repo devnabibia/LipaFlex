@@ -8,6 +8,7 @@ progress{width:100%;height:18px;accent-color:#0f7a52}button{width:100%;font:inhe
 #cancel{background:#fff;color:#0f7a52}[hidden]{display:none}#code{font-size:36px;font-weight:800;letter-spacing:6px}
 </style></head><body><header>Lipa<b>Flex</b></header>
 <main><h1 id="item">Loading…</h1><p id="shop"></p><progress id="bar" max="1" value="0" aria-label="Amount saved"></progress><p id="amounts"></p><p id="state" role="status"></p><p id="code"></p>
+<ul id="history"></ul>
 <p id="terms" hidden>You pay at your own pace and collect the item once it is fully paid. No loan and no interest. You can cancel before collecting, and the money you saved is due back to you.</p>
 <button id="accept" hidden>Accept and start saving</button><button id="cancel" hidden>Cancel this plan</button></main>
 <script>
@@ -18,7 +19,8 @@ async function call(url,post){const r=await fetch(url,post?{method:'POST'}:{});c
 let armed=false;
 async function load(){const g=await call(base);$('item').textContent=g.item;$('shop').textContent='From '+g.merchant+'. Payment reference: '+g.id;$('bar').max=g.price;$('bar').value=g.saved;
 $('amounts').textContent=kes(g.saved)+' saved of '+kes(g.price)+'. '+kes(g.price-g.saved)+' to go.';$('state').textContent=text[g.status];$('code').textContent=g.code;
-$('terms').hidden=$('accept').hidden=g.status!=='invited';$('cancel').hidden=!['invited','saving','ready'].includes(g.status)}
+$('terms').hidden=$('accept').hidden=g.status!=='invited';$('cancel').hidden=!['invited','saving','ready'].includes(g.status);
+const paid=await call(base+'/payments');$('history').replaceChildren(...paid.map(p=>{const li=document.createElement('li');li.textContent=p.date+': '+kes(p.amount);return li}))}
 const show=e=>$('state').textContent=e.message;
 $('accept').onclick=()=>call(base+'/accept',true).then(load).catch(show);
 $('cancel').onclick=()=>{if(!armed){armed=true;$('cancel').textContent='Tap again to cancel';return}call(base+'/cancel',true).then(load).catch(show)};

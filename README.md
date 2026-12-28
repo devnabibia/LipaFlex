@@ -36,7 +36,7 @@ curl -X POST -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants/ID
 
 ## Save-to-buy
 
-A shop creates a plan in the dashboard and sends the customer the private `/save?token=...` link. The customer accepts, then pays towards the item. The payment partner reports each confirmed payment with `POST /goals/{id}/deposits` (`X-API-Key: $PARTNER_KEY`, body `{"ref":"...","amount":5000}`, amounts in cents). When fully paid, the customer sees a collection code that the shop enters to hand over the item. `GET /goals/refunds` lists cancelled plans with money to return; recording that a refund was sent is not built yet.
+A shop creates a plan in the dashboard and sends the customer the private `/save?token=...` link. The customer accepts, then pays towards the item. The payment partner reports each confirmed payment with `POST /goals/{id}/deposits` (`X-API-Key: $PARTNER_KEY`, body `{"ref":"...","amount":5000}`, amounts in cents). When fully paid, the customer sees a collection code that the shop enters to hand over the item. `GET /goals/refunds` lists cancelled plans with money to return; after sending one, the partner records it with `POST /goals/{id}/refunded` (body `{"ref":"..."}`). A shop can replace a lost customer link from the dashboard.
 
 ## Run locally
 

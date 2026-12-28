@@ -55,3 +55,4 @@ CREATE TABLE IF NOT EXISTS goals (
 CREATE INDEX IF NOT EXISTS goals_merchant_idx ON goals (merchant_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS goal_deposits (ref text PRIMARY KEY, goal_id text NOT NULL REFERENCES goals,
   amount bigint NOT NULL, at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE goals ADD COLUMN IF NOT EXISTS refund_ref text UNIQUE;
