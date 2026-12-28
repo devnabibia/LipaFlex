@@ -64,6 +64,8 @@ func guard(next http.Handler) http.Handler {
 			actor := ""
 			if k := r.Header.Get("X-API-Key"); k != "" {
 				actor = hash(k)[:12] // fingerprint, never the key itself
+			} else if c, err := r.Cookie(sessionCookie); err == nil {
+				actor = hash(c.Value)[:12]
 			}
 			if _, err := db.Exec(`INSERT INTO audit (ip, actor, path, status) VALUES ($1,$2,$3,$4)`, ip, actor, r.URL.Path, rec.code); err != nil {
 				log.Print("audit: ", err)

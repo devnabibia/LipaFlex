@@ -100,7 +100,20 @@ func createMerchant(w http.ResponseWriter, r *http.Request) {
 func merchant(next func(http.ResponseWriter, *http.Request, int64)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var id int64
-		if db.QueryRow(`SELECT id FROM merchants WHERE key_hash = $1`, hash(r.Header.Get("X-API-Key"))).Scan(&id) != nil {
+		var err error
+		if key := r.Header.Get("X-API-Key"); key != "" {
+			err = db.QueryRow(`SELECT id FROM merchants WHERE key_hash = $1 AND status = 'active'`, hash(key)).Scan(&id)
+		} else if c, cerr := r.Cookie(sessionCookie); cerr == nil {
+			if r.Method != http.MethodGet && !sameOrigin(r) {
+				fail(w, 403, "cross-site request refused")
+				return
+			}
+			err = db.QueryRow(`SELECT m.id FROM merchant_sessions s JOIN merchants m ON m.id = s.merchant_id
+				WHERE s.token_hash = $1 AND s.expires_at > now() AND m.status = 'active'`, hash(c.Value)).Scan(&id)
+		} else {
+			err = sql.ErrNoRows
+		}
+		if err != nil {
 			fail(w, 401, "unauthorised")
 			return
 		}
@@ -323,6 +336,12 @@ func settlements(w http.ResponseWriter, _ *http.Request, merchantID int64) {
 	reply(w, 200, map[string]int64{"plans": count, "gross": gross, "commission": fee, "net": gross - fee})
 }
 
+func purgeSessions() {
+	if _, err := db.Exec(`DELETE FROM merchant_sessions WHERE expires_at <= now()`); err != nil {
+		log.Print("sessions: ", err)
+	}
+}
+
 // remind logs reminders (at most once a day); plug an SMS provider in here.
 func remind(now time.Time) {
 	rows, err := db.Query(`UPDATE instalments i SET reminded = $1::date FROM (
@@ -371,8 +390,10 @@ func main() {
 		log.Fatalf("initialise PostgreSQL schema: %v", err)
 	}
 	go func() {
+		purgeSessions()
 		remind(time.Now())
 		for now := range time.Tick(time.Hour) {
+			purgeSessions()
 			remind(now)
 		}
 	}()
@@ -392,6 +413,16 @@ func main() {
 		reply(w, 200, map[string]string{"status": "ok"})
 	})
 	http.HandleFunc("POST /merchants", auth("ADMIN_KEY", createMerchant))
+	http.HandleFunc("POST /auth/register", public(register))
+	http.HandleFunc("POST /auth/login", public(login))
+	http.HandleFunc("POST /auth/logout", public(logout))
+	http.HandleFunc("GET /auth/me", merchant(me))
+	http.HandleFunc("POST /auth/credentials", merchant(addCredentials))
+	http.HandleFunc("POST /auth/password", merchant(changePassword))
+	http.HandleFunc("POST /auth/api-key", merchant(rotateKey))
+	http.HandleFunc("GET /admin/merchants", auth("ADMIN_KEY", listMerchants))
+	http.HandleFunc("POST /admin/merchants/{id}/approve", auth("ADMIN_KEY", setStatus("active")))
+	http.HandleFunc("POST /admin/merchants/{id}/suspend", auth("ADMIN_KEY", setStatus("suspended")))
 	http.HandleFunc("POST /checkout-links", merchant(createCheckoutLink))
 	http.HandleFunc("GET /checkout-sessions/{token}", getCheckoutSession)
 	http.HandleFunc("POST /checkout-sessions/{token}/quotes", checkoutSession(quote))

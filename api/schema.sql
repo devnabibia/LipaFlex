@@ -26,3 +26,15 @@ CREATE TABLE IF NOT EXISTS checkout_sessions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS checkout_sessions_expiry_idx ON checkout_sessions (expires_at);
+
+-- Merchant sign-in. Existing merchants stay active.
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS password_hash text;
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active';
+CREATE UNIQUE INDEX IF NOT EXISTS merchants_email_idx ON merchants (email);
+CREATE TABLE IF NOT EXISTS merchant_sessions (
+  token_hash text PRIMARY KEY,
+  merchant_id bigint NOT NULL REFERENCES merchants,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS merchant_sessions_merchant_idx ON merchant_sessions (merchant_id);
