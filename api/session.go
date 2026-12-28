@@ -76,6 +76,8 @@ func getCheckoutSession(w http.ResponseWriter, r *http.Request) {
 // checkoutSession authenticates a public checkout link without exposing a merchant API key.
 func checkoutSession(next func(http.ResponseWriter, *http.Request, int64)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Public checkout POSTs must have the same strict body cap as authenticated routes.
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 		token := r.PathValue("token")
 		var merchantID int64
 		var price int64
