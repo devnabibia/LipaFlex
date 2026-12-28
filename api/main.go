@@ -46,6 +46,9 @@ var phoneRe = regexp.MustCompile(`^254[0-9]{9}$`)
 //go:embed index.html
 var page []byte
 
+//go:embed home.html
+var homePage []byte
+
 var db *sql.DB
 
 func hash(key string) string {
@@ -403,7 +406,7 @@ func main() {
 	})
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(page)
+		w.Write(homePage)
 	})
 	http.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		if db.Ping() != nil {
