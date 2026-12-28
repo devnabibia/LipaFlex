@@ -32,7 +32,9 @@ curl -X POST -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants/ID
 
 - The dashboard uses a 12-hour `HttpOnly` session cookie. Server integrations keep using `X-API-Key`.
 - Passwords are stored as salted PBKDF2-SHA256 hashes.
-- There is no email verification or password reset yet.
+- Merchant registration requires email verification before sign-in; admin approval is still required.
+- Password reset links are single-use and expire after 30 minutes. Password resets revoke existing sessions.
+- Configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `APP_BASE_URL` in the API service to send verification and reset emails. `APP_BASE_URL` must be the public HTTPS origin, e.g. `https://lipaflex-api.onrender.com`.
 
 ## Late fees
 

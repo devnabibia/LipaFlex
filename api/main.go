@@ -52,6 +52,12 @@ var homePage []byte
 //go:embed help.html
 var helpPage []byte
 
+//go:embed verify.html
+var verifyPage []byte
+
+//go:embed reset.html
+var resetPage []byte
+
 var db *sql.DB
 
 func hash(key string) string {
@@ -433,6 +439,12 @@ func main() {
 	})
 	http.HandleFunc("POST /merchants", auth("ADMIN_KEY", createMerchant))
 	http.HandleFunc("POST /auth/register", public(register))
+	http.HandleFunc("GET /verify-email", func(w http.ResponseWriter, _ *http.Request) { w.Header().Set("Content-Type","text/html; charset=utf-8"); w.Write(verifyPage) })
+	http.HandleFunc("GET /reset-password", func(w http.ResponseWriter, _ *http.Request) { w.Header().Set("Content-Type","text/html; charset=utf-8"); w.Write(resetPage) })
+	http.HandleFunc("POST /auth/verify", public(verifyEmail))
+	http.HandleFunc("POST /auth/resend-verification", public(resendVerification))
+	http.HandleFunc("POST /auth/forgot-password", public(forgotPassword))
+	http.HandleFunc("POST /auth/reset-password", public(resetPassword))
 	http.HandleFunc("POST /auth/login", public(login))
 	http.HandleFunc("POST /auth/logout", public(logout))
 	http.HandleFunc("GET /auth/me", merchant(me))

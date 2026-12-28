@@ -142,9 +142,14 @@ func register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "shop name, valid email and a password of 10 to 128 characters are required")
 		return
 	}
+	// Fail before creating an account when email delivery is not configured.
+	if os.Getenv("RESEND_API_KEY") == "" || os.Getenv("RESEND_FROM_EMAIL") == "" || os.Getenv("APP_BASE_URL") == "" {
+		fail(w, 503, "merchant email is temporarily unavailable; try again later")
+		return
+	}
 	// The API key stays unknown until the merchant generates one.
-	res, err := db.Exec(`INSERT INTO merchants (name, key_hash, email, password_hash, status)
-		VALUES ($1,$2,$3,$4,'pending') ON CONFLICT DO NOTHING`, in.Name, hash(randomHex(24)), in.Email, hashPassword(in.Password))
+	res, err := db.Exec(`INSERT INTO merchants (name, key_hash, email, password_hash, status, email_verified)
+		VALUES ($1,$2,$3,$4,'pending',false) ON CONFLICT DO NOTHING`, in.Name, hash(randomHex(24)), in.Email, hashPassword(in.Password))
 	if err != nil {
 		fail(w, 500, "database error")
 		return
@@ -153,7 +158,11 @@ func register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "that email is already registered")
 		return
 	}
-	reply(w, 201, map[string]string{"status": "pending"})
+	if err := sendAccountToken(in.Email, "verify", "Verify your LipaFlex merchant email", "Confirm your email address to complete registration."); err != nil {
+		fail(w, 503, "account created, but verification email could not be sent; contact support")
+		return
+	}
+	reply(w, 201, map[string]string{"status": "verification_sent"})
 }
 
 func setSessionCookie(w http.ResponseWriter, r *http.Request, value string, maxAge int) {
@@ -179,12 +188,17 @@ func login(w http.ResponseWriter, r *http.Request) {
 	}
 	var id int64
 	var stored, status string
-	err := db.QueryRow(`SELECT id, password_hash, status FROM merchants WHERE email = $1`, in.Email).Scan(&id, &stored, &status)
+	var verified bool
+	err := db.QueryRow(`SELECT id, password_hash, status, email_verified FROM merchants WHERE email = $1`, in.Email).Scan(&id, &stored, &status, &verified)
 	if err != nil {
 		stored = dummyHash()
 	}
 	if !checkPassword(stored, in.Password) || err != nil {
 		fail(w, 401, "wrong email or password")
+		return
+	}
+	if !verified {
+		fail(w, 403, "verify your email before signing in")
 		return
 	}
 	if status != "active" {
@@ -344,4 +358,14 @@ func setStatus(status string) http.HandlerFunc {
 		}
 		reply(w, 200, map[string]string{"status": status})
 	}
+}
+
+func resendVerification(w http.ResponseWriter,r *http.Request) {
+	var in struct{Email string `json:"email"`}
+	if json.NewDecoder(r.Body).Decode(&in)!=nil { fail(w,400,"email required");return }
+	in.Email=strings.ToLower(strings.TrimSpace(in.Email))
+	var verified bool
+	err:=db.QueryRow(`SELECT email_verified FROM merchants WHERE email=$1`,in.Email).Scan(&verified)
+	if err==nil && !verified { _=sendAccountToken(in.Email,"verify","Verify your LipaFlex merchant email","Confirm your email address to complete registration.") }
+	reply(w,200,map[string]string{"status":"if verification is required, a link has been sent"})
 }

@@ -59,3 +59,16 @@ ALTER TABLE goals ADD COLUMN IF NOT EXISTS refund_ref text UNIQUE;
 -- Late fees apply only to plans accepted after this change (existing rows keep 0).
 ALTER TABLE plans ADD COLUMN IF NOT EXISTS late_fee_bps int NOT NULL DEFAULT 0;
 ALTER TABLE instalments ADD COLUMN IF NOT EXISTS late_fee bigint NOT NULL DEFAULT 0;
+
+
+-- Email verification and single-use password recovery tokens.
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT true;
+CREATE TABLE IF NOT EXISTS account_tokens (
+  token_hash text PRIMARY KEY,
+  merchant_id bigint NOT NULL REFERENCES merchants ON DELETE CASCADE,
+  purpose text NOT NULL CHECK (purpose IN ('verify','reset')),
+  expires_at timestamptz NOT NULL,
+  consumed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS account_tokens_expiry_idx ON account_tokens (expires_at);
