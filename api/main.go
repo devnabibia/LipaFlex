@@ -336,7 +336,14 @@ func settlements(w http.ResponseWriter, _ *http.Request, merchantID int64) {
 		fail(w, 500, "database error")
 		return
 	}
-	reply(w, 200, map[string]int64{"plans": count, "gross": gross, "commission": fee, "net": gross - fee})
+	var sGross, sFee int64
+	if db.QueryRow(`SELECT coalesce(sum(price),0), coalesce(sum(price*$2/10000),0) FROM goals
+		WHERE merchant_id = $1 AND status = 'collected'`, merchantID, commissionBps).Scan(&sGross, &sFee) != nil {
+		fail(w, 500, "database error")
+		return
+	}
+	reply(w, 200, map[string]int64{"plans": count, "gross": gross, "commission": fee, "net": gross - fee,
+		"savings_gross": sGross, "savings_commission": sFee, "savings_net": sGross - sFee})
 }
 
 func purgeSessions() {
@@ -426,6 +433,19 @@ func main() {
 	http.HandleFunc("GET /admin/merchants", auth("ADMIN_KEY", listMerchants))
 	http.HandleFunc("POST /admin/merchants/{id}/approve", auth("ADMIN_KEY", setStatus("active")))
 	http.HandleFunc("POST /admin/merchants/{id}/suspend", auth("ADMIN_KEY", setStatus("suspended")))
+	http.HandleFunc("GET /save", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(savePage)
+	})
+	http.HandleFunc("GET /saving/{token}", getGoal)
+	http.HandleFunc("POST /saving/{token}/accept", public(acceptGoal))
+	http.HandleFunc("POST /saving/{token}/cancel", public(cancelGoalByCustomer))
+	http.HandleFunc("GET /goals", merchant(merchantGoals))
+	http.HandleFunc("POST /goals", merchant(createGoal))
+	http.HandleFunc("POST /goals/{id}/collect", merchant(collectGoal))
+	http.HandleFunc("POST /goals/{id}/cancel", merchant(cancelGoal))
+	http.HandleFunc("POST /goals/{id}/deposits", auth("PARTNER_KEY", deposit))
+	http.HandleFunc("GET /goals/refunds", auth("PARTNER_KEY", refunds))
 	http.HandleFunc("POST /checkout-links", merchant(createCheckoutLink))
 	http.HandleFunc("GET /checkout-sessions/{token}", getCheckoutSession)
 	http.HandleFunc("POST /checkout-sessions/{token}/quotes", checkoutSession(quote))

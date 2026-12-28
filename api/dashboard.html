@@ -28,6 +28,9 @@ header,.top{background:#0e3b2e;border:0;color:#fff}.brand span{color:#ffb627}.ta
 <form id="linkForm"><input id="linkPrice" type="number" min="1" step="0.01" placeholder="Purchase amount (KES)" required aria-label="Purchase amount in KES"><select id="linkMonths" aria-label="Repayment period"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select><button id="makeLink">Create link</button></form><p id="linkResult" class="sub" aria-live="polite"></p></section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><div><h2 style="font-size:17px;margin:0 0 7px">Recent applications</h2><p class="sub">Latest 100 applications for this merchant.</p></div><button id="refresh" type="button">Refresh</button></div>
 <div class="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Customer</th><th>Purchase</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden>No applications yet. New customer applications will appear here.</div></div></section>
+<section class="panel"><h2 style="font-size:17px;margin:0 0 7px">Save-to-buy plans</h2><p class="sub" id="savingsNet"></p>
+<form id="goalForm" class="stack"><input id="gItem" required maxlength="120" placeholder="Item" aria-label="Item"><input id="gPhone" required pattern="254[0-9]{9}" placeholder="Customer phone, 2547…" aria-label="Customer phone"><input id="gPrice" type="number" required min="1" step="0.01" placeholder="Price (KES)" aria-label="Price in KES"><button>Create savings plan</button></form>
+<p class="sub" id="goalMsg" role="status" style="overflow-wrap:anywhere"></p><div class="tablewrap"><table><thead><tr><th>Item</th><th>Customer</th><th>Saved</th><th>Status</th><th></th></tr></thead><tbody id="goals"></tbody></table></div></section>
 <section class="panel"><h2 style="font-size:17px;margin:0 0 15px">Account security</h2>
 <form id="pwForm" class="stack"><input id="curPw" type="password" required autocomplete="current-password" placeholder="Current password" aria-label="Current password"><input id="newPw" type="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="New password (10+ characters)" aria-label="New password"><button>Change password</button></form>
 <p class="sub">A new API key replaces the old one immediately.</p>
@@ -47,13 +50,22 @@ let mode='login';
 function setMode(m){mode=m;$('shop').hidden=m!=='register';$('shop').required=m==='register';$('apiKey').hidden=m!=='link';$('apiKey').required=m==='link';$('password').minLength=m==='login'?0:10;$('password').autocomplete=m==='login'?'current-password':'new-password';
 $('authTitle').textContent={login:'Sign in to your shop',register:'Create a shop account',link:'Add email sign-in to your shop'}[m];$('authButton').textContent={login:'Sign in',register:'Create account',link:'Save and sign in'}[m];$('authMsg').textContent=''}
 for(const a of document.querySelectorAll('[data-mode]'))a.onclick=e=>{e.preventDefault();setMode(a.dataset.mode)};
-function signedOut(){results.hidden=true;$('authPanel').hidden=false;tbody.replaceChildren();$('accountMsg').textContent='';$('linkResult').textContent=''}
-async function enter(){const m=await get('/auth/me');$('who').textContent=m.name+' · '+m.email;$('authPanel').hidden=true;results.hidden=false;await refresh()}
+function signedOut(){results.hidden=true;$('authPanel').hidden=false;tbody.replaceChildren();$('goals').replaceChildren();$('goalMsg').textContent='';$('accountMsg').textContent='';$('linkResult').textContent=''}
+async function enter(){const m=await get('/auth/me');$('who').textContent=m.name+' · '+m.email;$('authPanel').hidden=true;results.hidden=false;await refresh();await loadGoals()}
 $('authForm').onsubmit=async e=>{e.preventDefault();const msg=$('authMsg'),btn=$('authButton');msg.textContent='Please wait…';btn.disabled=true;const body={name:$('shop').value,email:$('email').value,password:$('password').value};
 try{if(mode==='register'){await post('/auth/register',body);e.target.reset();setMode('login');msg.textContent='Account created. You can sign in once LipaFlex approves it.'}else{if(mode==='link')await post('/auth/credentials',body,{'X-API-Key':$('apiKey').value});await post('/auth/login',body);e.target.reset();setMode('login');await enter()}}catch(x){msg.textContent=x.message}finally{btn.disabled=false}};
 $('signOut').onclick=async()=>{try{await post('/auth/logout');signedOut()}catch(x){err.textContent=x.message}};
 $('pwForm').onsubmit=async e=>{e.preventDefault();try{await post('/auth/password',{current_password:$('curPw').value,new_password:$('newPw').value});e.target.reset();$('accountMsg').textContent='Password changed. Other devices have been signed out.'}catch(x){$('accountMsg').textContent=x.message}};
 $('keyForm').onsubmit=async e=>{e.preventDefault();try{const d=await post('/auth/api-key',{password:$('keyPw').value});e.target.reset();$('accountMsg').textContent='Copy this key now, it is shown once: '+d.api_key}catch(x){$('accountMsg').textContent=x.message}};
-$('refresh').onclick=refresh;
+const goalError=x=>$('goalMsg').textContent=x.message;
+async function loadGoals(){const [list,s]=await Promise.all([get('/goals'),get('/settlements')]);$('savingsNet').textContent='Due to you from collected plans: '+kes(s.savings_net);$('goals').replaceChildren();
+for(const g of list){const tr=document.createElement('tr');for(const v of [g.item,g.phone,kes(g.saved)+' of '+kes(g.price),g.status]){const td=document.createElement('td');td.textContent=v;tr.append(td)}const td=document.createElement('td');
+const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(b);td.append(b)};
+const act=(path,body)=>post('/goals/'+encodeURIComponent(g.id)+path,body).then(()=>{$('goalMsg').textContent='Saved.';return loadGoals()}).catch(goalError);
+if(g.status==='ready'){const code=document.createElement('input');code.placeholder='Code';code.size=6;code.inputMode='numeric';code.setAttribute('aria-label','Collection code');td.append(code);add('Hand over',()=>act('/collect',{code:code.value}))}
+if(['invited','saving','ready'].includes(g.status)){let armed=false;add('Cancel',b=>{if(!armed){armed=true;b.textContent='Confirm cancel';return}act('/cancel')})}
+tr.append(td);$('goals').append(tr)}}
+$('goalForm').onsubmit=async e=>{e.preventDefault();try{const d=await post('/goals',{item:$('gItem').value,phone:$('gPhone').value,price:Math.round(Number($('gPrice').value)*100)});e.target.reset();$('goalMsg').textContent='Send this private link to your customer: '+location.origin+d.url;await loadGoals()}catch(x){goalError(x)}};
+$('refresh').onclick=()=>{refresh();loadGoals().catch(goalError)};
 enter().catch(()=>{});
 </script></body></html>
