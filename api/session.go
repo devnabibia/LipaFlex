@@ -1,7 +1,8 @@
 package main
 
 import (
-	"context"\n\t"crypto/rand"
+	"context"
+	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
