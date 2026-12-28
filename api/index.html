@@ -1,72 +1,70 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>LipaFlex checkout</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102A43"><title>LipaFlex — Pay smarter, in steps</title>
 <style>
-:root{color-scheme:light dark;--bg:#eef4f3;--ink:#10302e;--card:#fff;--line:#b9cfcc;--act:#00695f;--on:#fff;--bad:#a8233a}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1f1e;--ink:#e4f2f0;--card:#153230;--line:#3b5c59;--act:#6fd6c4;--on:#06201d;--bad:#ff9aaa}}
-body{margin:0 auto;padding:20px;max-width:420px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-label{display:block;margin-top:12px}
-input,select,button{box-sizing:border-box;width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
-.check{display:flex;gap:10px}.check input{width:auto}
-button{margin-top:16px;background:var(--act);color:var(--on);font-weight:700;border:0}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-fieldset{border:0;padding:0;margin:0}[hidden]{display:none}
-#err{color:var(--bad)}
-#slip{background:var(--card);padding:16px;margin-top:20px;border-top:4px dashed var(--line);border-bottom:4px dashed var(--line);font-variant-numeric:tabular-nums}
-.row{display:flex;justify-content:space-between;padding:6px 0}
-</style></head><body>
-<h1>Pay in instalments</h1>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#102a43;background:#f3f6fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,#e3edf7 0,transparent 35%),#f3f6fa}
+header{height:72px;background:#fff;border-bottom:1px solid #e4eaf1;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1080px)/2))}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px;color:#102a43}.brand span{color:#12a89a}
+.pill{font-size:12px;font-weight:700;color:#087f75;background:#e5f7f4;border-radius:99px;padding:8px 12px}
+main{max-width:1080px;margin:44px auto;padding:0 22px;display:grid;grid-template-columns:1fr 430px;gap:54px;align-items:center}
+.intro{padding:24px 0}.eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:800;color:#0b9388;text-transform:uppercase}
+h1{font-size:clamp(38px,5vw,58px);line-height:1.04;letter-spacing:-2.6px;margin:18px 0;color:#102a43}
+.lead{font-size:18px;line-height:1.7;color:#52677d;max-width:490px}
+.benefits{display:grid;gap:17px;margin-top:34px}.benefit{display:flex;gap:13px;align-items:center;color:#40576e;font-weight:600}.check{width:27px;height:27px;border-radius:9px;background:#dff5f0;color:#07877d;display:grid;place-items:center;font-weight:900}
+.card{background:#fff;border:1px solid #e1e8f0;border-radius:22px;padding:30px;box-shadow:0 22px 70px #102a4314}
+.card h2{margin:0;font-size:23px;letter-spacing:-.6px}.muted{color:#73869a;font-size:13px;margin:7px 0 22px}
+label{display:block;font-size:13px;font-weight:700;color:#344b62;margin:16px 0 7px}
+input,select,button{width:100%;font:inherit;border-radius:10px}
+input,select{height:48px;border:1px solid #d7e0e9;background:#fff;padding:0 13px;color:#102a43;outline:none}
+input:focus,select:focus{border-color:#0b9d91;box-shadow:0 0 0 3px #0b9d911c}
+button{border:0;background:#102a43;color:#fff;padding:14px 18px;font-weight:800;cursor:pointer;margin-top:16px;transition:.15s}
+button:hover{background:#173d60;transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+#apply{border:0;padding:0;margin:0}#apply[hidden],#slip[hidden]{display:none}
+#slip{background:#f5f8fb;border:1px solid #e1e9f0;border-radius:12px;padding:15px;margin-top:18px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;color:#607489;font-size:13px;border-bottom:1px solid #e6edf3}
+.row:last-child{border:0}.row strong{color:#102a43}.row.total{font-size:15px;font-weight:800}.row.total strong{color:#07877d}
+.checkline{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:#53687c;margin-top:14px}.checkline input{width:16px;height:16px;flex:0 0 16px;margin:1px 0}
+#err{min-height:20px;color:#b4233d;font-size:13px;margin:12px 0 0}
+footer{text-align:center;color:#8796a7;font-size:12px;padding:25px}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:22px;margin:20px auto}.intro{padding:8px 0}.benefits{grid-template-columns:1fr 1fr}.card{max-width:520px;width:100%;margin:auto}}
+@media(max-width:480px){header{height:62px;padding:0 18px}main{padding:0 15px}.card{padding:22px;border-radius:17px}.benefits{grid-template-columns:1fr}h1{font-size:40px}}
+:focus-visible{outline:3px solid #16b8a8;outline-offset:3px}
+</style></head>
+<body>
+<header><div class="brand">Lipa<span>Flex</span></div><div class="pill">SIMPLE · CLEAR · FLEXIBLE</div></header>
+<main>
+<section class="intro"><div class="eyebrow">A better way to pay</div><h1>Get what you need.<br>Pay in steps.</h1>
+<p class="lead">Split an eligible purchase into manageable instalments. See the full cost and repayment dates before you apply — no surprises.</p>
+<div class="benefits"><div class="benefit"><span class="check">✓</span> Know your total upfront</div><div class="benefit"><span class="check">✓</span> Clear repayment schedule</div><div class="benefit"><span class="check">✓</span> Secure application process</div><div class="benefit"><span class="check">✓</span> Kenyan shilling pricing</div></div>
+</section>
+<section class="card"><h2>Plan your payments</h2><p class="muted">Get an estimate before submitting an application.</p>
 <form id="f">
-<label>Shop API key<input name="key" type="password" required autocomplete="off"></label>
-<label>Item price (KES)<input name="price" type="number" min="1" max="10000000" step="0.01" required></label>
-<label>Pay over<select name="months"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
-<button type="button" id="see">See what you’ll pay</button>
-<div id="slip" role="status" hidden></div>
+<label for="key">Merchant access key</label><input id="key" name="key" type="password" required autocomplete="off" placeholder="Enter the shop key">
+<label for="price">Purchase amount (KES)</label><input id="price" name="price" type="number" min="1" max="10000000" step="0.01" required placeholder="e.g. 25,000">
+<label for="months">Repayment period</label><select id="months" name="months"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+<button type="button" id="see">Calculate my plan</button>
+<div id="slip" role="status" aria-live="polite" hidden></div>
 <fieldset id="apply" hidden disabled>
-<label>Your phone<input name="phone" type="tel" pattern="254[0-9]{9}" placeholder="254712345678" required></label>
-<label>Monthly income (KES)<input name="income" type="number" min="1" required></label>
-<label>Current monthly repayments (KES)<input name="obligations" type="number" min="0" value="0" required></label>
-<label class="check"><input type="checkbox" required><span>I accept the total cost and repayment dates shown above</span></label>
-<label class="check"><input type="checkbox" required><span>I agree to a credit check and to sharing these details with the lender</span></label>
-<button>Apply for this plan</button>
-</fieldset>
-</form>
-<p id="err" role="alert"></p>
+<label for="phone">M-Pesa phone number</label><input id="phone" name="phone" type="tel" pattern="254[0-9]{9}" placeholder="254712345678" required>
+<label for="income">Monthly income (KES)</label><input id="income" name="income" type="number" min="1" required>
+<label for="obligations">Existing monthly repayments (KES)</label><input id="obligations" name="obligations" type="number" min="0" value="0" required>
+<label class="checkline"><input type="checkbox" id="costConsent" required><span>I have reviewed and accept the total cost and repayment dates shown above.</span></label>
+<label class="checkline"><input type="checkbox" id="dataConsent" required><span>I consent to my details being shared with the credit partner for an affordability assessment.</span></label>
+<button id="submit">Submit application</button>
+</fieldset></form><p id="err" role="alert"></p></section>
+</main><footer>© <span id="year"></span> LipaFlex · Credit approval is made by the participating lender.</footer>
 <script>
-const f=document.getElementById('f'),err=document.getElementById('err'),slip=document.getElementById('slip'),box=document.getElementById('apply'),see=document.getElementById('see');
-const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{minimumFractionDigits:2});
-const row=(a,b)=>{const d=document.createElement('div');d.className='row';for(const t of[a,b]){const s=document.createElement('span');s.textContent=t;d.append(s)}slip.append(d)};
-const cents=x=>Math.round(Number(x)*100);
-let quoted=null,version=0;
+const f=document.getElementById('f'),err=document.getElementById('err'),slip=document.getElementById('slip'),box=document.getElementById('apply'),see=document.getElementById('see'),submit=document.getElementById('submit');
+document.getElementById('year').textContent=new Date().getFullYear();
+const kes=c=>'KES '+(c/100).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const row=(a,b,total=false)=>{const d=document.createElement('div');d.className='row'+(total?' total':'');const l=document.createElement('span'),v=document.createElement('strong');l.textContent=a;v.textContent=b;d.append(l,v);slip.append(d)};
+const cents=x=>Math.round(Number(x)*100);let quoted=null,version=0;
 const reset=()=>{version++;quoted=null;slip.hidden=box.hidden=true;box.disabled=true;box.querySelectorAll('[type=checkbox]').forEach(c=>c.checked=false)};
 for(const n of['key','price','months'])f.elements[n].addEventListener('input',reset);
-async function post(url,body){
-  const r=await fetch(url,{method:'POST',headers:{'X-API-Key':f.elements.key.value},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error==='not affordable'?'These repayments are above your limit. Try more months or a cheaper item.':d.error);
-  return d;
-}
-const terms=()=>({price:cents(f.elements.price.value),months:Number(f.elements.months.value)});
-see.onclick=async()=>{
-  err.textContent='';reset();
-  if(!['key','price'].every(n=>f.elements[n].reportValidity()))return;
-  const mine=version;
-  try{
-    const q=await post('/quotes',terms());
-    if(mine!==version)return;
-    quoted=q;slip.replaceChildren();
-    row('Item price',kes(q.price));row('Fee',kes(q.fee));row('Total you repay',kes(q.total));
-    q.instalments.forEach(i=>row('Due '+i.due,kes(i.amount)));
-    slip.hidden=box.hidden=false;box.disabled=false;
-  }catch(x){err.textContent=x.message}
-};
-f.onsubmit=async e=>{
-  e.preventDefault();err.textContent='';
-  if(!quoted){see.click();return}
-  const v=f.elements,body={...terms(),phone:v.phone.value,income:cents(v.income.value),obligations:cents(v.obligations.value),consent:true,accepted_total:quoted.total};
-  box.disabled=true;
-  try{
-    await post('/checkouts',body);
-    box.hidden=true;row('Application sent. Waiting for lender approval.','');
-  }catch(x){err.textContent=x.message;box.disabled=false}
-};
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':f.elements.key.value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error==='not affordable'?'These repayments may be above the affordability limit. Try a longer period or a lower purchase amount.':d.error||'Something went wrong.');return d}
+see.onclick=async()=>{err.textContent='';reset();if(!['key','price'].every(n=>f.elements[n].reportValidity()))return;const mine=version;see.disabled=true;see.textContent='Calculating…';try{const q=await post('/quotes',{price:cents(f.elements.price.value),months:Number(f.elements.months.value)});if(mine!==version)return;quoted=q;slip.replaceChildren();row('Purchase amount',kes(q.price));row('Service fee',kes(q.fee));row('Total repayment',kes(q.total),true);q.instalments.forEach(i=>row('Instalment '+i.number+' · '+i.due,kes(i.amount)));slip.hidden=box.hidden=false;box.disabled=false}catch(x){err.textContent=x.message}finally{see.disabled=false;see.textContent='Calculate my plan'}};
+f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(!quoted){err.textContent='Calculate and review your plan first.';return}if(!f.reportValidity())return;const v=f.elements,body={price:cents(v.price.value),months:Number(v.months.value),phone:v.phone.value,income:cents(v.income.value),obligations:cents(v.obligations.value),consent:v.costConsent.checked&&v.dataConsent.checked,accepted_total:quoted.total};submit.disabled=true;submit.textContent='Submitting…';try{const p=await post('/checkouts',body);box.hidden=true;slip.replaceChildren();row('Application reference',p.id);row('Status','Sent to credit partner',true);row('Purchase amount',kes(p.price));row('Total repayment',kes(p.total));slip.hidden=false;err.textContent='Your application has been submitted. The lender will review it and provide an approval decision.'}catch(x){err.textContent=x.message}finally{submit.disabled=false;submit.textContent='Submit application'}};
 </script></body></html>
