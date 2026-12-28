@@ -7,9 +7,18 @@ LipaFlex is a Kenyan instalment checkout and merchant settlement platform. The c
 - **Go API** — merchant onboarding, quotes, checkout applications, lender callbacks, payment posting, cancellations and settlements.
 - **Rust engine** — instalment schedule generation and a preliminary affordability check. It does not make a regulated credit decision.
 - **PostgreSQL** — merchants, plans, instalments, payments and audit events.
-- **Web** — responsive customer checkout at `/` and merchant portal at `/dashboard`.
+- **Web** — secure tokenized customer checkout at `/checkout?token=...` and merchant portal at `/dashboard`.
 
 All monetary values crossing the API and engine are integer KES cents. The checkout displays the total and schedule before accepting the customer's explicit acceptance.
+
+## Merchant checkout links
+
+1. Create a merchant through the admin-protected endpoint.
+2. Sign in to `/dashboard` with the merchant API key.
+3. Create a checkout link with a fixed purchase amount and repayment period.
+4. Share the generated `/checkout?token=...` URL with the customer. The link expires after 24 hours.
+
+Checkout tokens are random, opaque, stored as SHA-256 hashes, and scoped to a single merchant and fixed purchase amount/period. The public customer page never receives the merchant API key.
 
 ## Run locally
 
