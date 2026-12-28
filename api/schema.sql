@@ -26,3 +26,36 @@ CREATE TABLE IF NOT EXISTS checkout_sessions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS checkout_sessions_expiry_idx ON checkout_sessions (expires_at);
+
+-- Merchant sign-in. Existing merchants stay active.
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS password_hash text;
+ALTER TABLE merchants ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active';
+CREATE UNIQUE INDEX IF NOT EXISTS merchants_email_idx ON merchants (email);
+CREATE TABLE IF NOT EXISTS merchant_sessions (
+  token_hash text PRIMARY KEY,
+  merchant_id bigint NOT NULL REFERENCES merchants,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS merchant_sessions_merchant_idx ON merchant_sessions (merchant_id);
+
+-- Save-to-buy plans.
+CREATE TABLE IF NOT EXISTS goals (
+  id text PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  merchant_id bigint NOT NULL REFERENCES merchants,
+  token_hash text UNIQUE NOT NULL,
+  phone text NOT NULL, item text NOT NULL,
+  price bigint NOT NULL CHECK (price > 0),
+  saved bigint NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'invited',
+  code text NOT NULL, tries int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (saved BETWEEN 0 AND price)
+);
+CREATE INDEX IF NOT EXISTS goals_merchant_idx ON goals (merchant_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS goal_deposits (ref text PRIMARY KEY, goal_id text NOT NULL REFERENCES goals,
+  amount bigint NOT NULL, at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE goals ADD COLUMN IF NOT EXISTS refund_ref text UNIQUE;
+-- Late fees apply only to plans accepted after this change (existing rows keep 0).
+ALTER TABLE plans ADD COLUMN IF NOT EXISTS late_fee_bps int NOT NULL DEFAULT 0;
+ALTER TABLE instalments ADD COLUMN IF NOT EXISTS late_fee bigint NOT NULL DEFAULT 0;

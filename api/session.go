@@ -64,7 +64,7 @@ func getCheckoutSession(w http.ResponseWriter, r *http.Request) {
 	}
 	err := db.QueryRow(`SELECT m.name, s.price, s.months, s.expires_at
 		FROM checkout_sessions s JOIN merchants m ON m.id = s.merchant_id
-		WHERE s.token_hash = $1 AND s.expires_at > now()`, hash(token)).
+		WHERE s.token_hash = $1 AND s.expires_at > now() AND m.status = 'active'`, hash(token)).
 		Scan(&out.Merchant, &out.Price, &out.Months, &out.Expires)
 	if err != nil {
 		fail(w, 404, "checkout link not found or expired")
@@ -82,8 +82,8 @@ func checkoutSession(next func(http.ResponseWriter, *http.Request, int64)) http.
 		var merchantID int64
 		var price int64
 		var months int
-		err := db.QueryRow(`SELECT merchant_id, price, months FROM checkout_sessions
-			WHERE token_hash = $1 AND expires_at > now()`, hash(token)).
+		err := db.QueryRow(`SELECT s.merchant_id, s.price, s.months FROM checkout_sessions s JOIN merchants m ON m.id = s.merchant_id
+			WHERE s.token_hash = $1 AND s.expires_at > now() AND m.status = 'active'`, hash(token)).
 			Scan(&merchantID, &price, &months)
 		if err != nil {
 			fail(w, 404, "checkout link not found or expired")

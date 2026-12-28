@@ -14,11 +14,33 @@ All monetary values crossing the API and engine are integer KES cents. The check
 ## Merchant checkout links
 
 1. Create a merchant through the admin-protected endpoint.
-2. Sign in to `/dashboard` with the merchant API key.
+2. Sign in to `/dashboard` with email and password. A merchant that only has an API key can add an email sign-in there.
 3. Create a checkout link with a fixed purchase amount and repayment period.
 4. Share the generated `/checkout?token=...` URL with the customer. The link expires after 24 hours.
 
 Checkout tokens are random, opaque, stored as SHA-256 hashes, and scoped to a single merchant and fixed purchase amount/period. The public customer page never receives the merchant API key.
+
+## Merchant accounts
+
+- Shops can register at `/dashboard`. New accounts stay `pending` until approved with the admin key:
+
+```bash
+curl -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants
+curl -X POST -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants/ID/approve
+curl -X POST -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants/ID/suspend
+```
+
+- The dashboard uses a 12-hour `HttpOnly` session cookie. Server integrations keep using `X-API-Key`.
+- Passwords are stored as salted PBKDF2-SHA256 hashes.
+- There is no email verification or password reset yet.
+
+## Late fees
+
+An instalment not fully paid by its due date (Kenya time) is charged 10% once, checked hourly. Plans accepted before this change are not charged.
+
+## Save-to-buy
+
+A shop creates a plan in the dashboard and sends the customer the private `/save?token=...` link. The customer accepts, then pays towards the item. The payment partner reports each confirmed payment with `POST /goals/{id}/deposits` (`X-API-Key: $PARTNER_KEY`, body `{"ref":"...","amount":5000}`, amounts in cents). When fully paid, the customer sees a collection code that the shop enters to hand over the item. `GET /goals/refunds` lists cancelled plans with money to return; after sending one, the partner records it with `POST /goals/{id}/refunded` (body `{"ref":"..."}`). A shop can replace a lost customer link from the dashboard.
 
 ## Run locally
 
