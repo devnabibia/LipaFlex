@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F7F7"><title>LipaFlex — Admin</title>
+<link rel="stylesheet" href="/src/styles/admin.css"></head><body><header class="top">Lipa<span>Flex</span> · Admin</header><main><h1>Merchant accounts</h1><p class="muted">Review shop registrations and manage account access.</p>
+<section class="panel" id="login"><strong>Admin sign in</strong><form id="keyForm"><input id="key" type="password" autocomplete="current-password" placeholder="Admin key" aria-label="Admin key" required><button id="connect">Continue</button></form><p class="muted">Your key stays in this page and is not saved.</p></section>
+<p id="message" role="status"></p><section class="panel" id="accounts" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><strong>Registered shops</strong><button id="reload" type="button">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Shop</th><th>Email</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<script type="module" src="/src/pages/admin.ts"></script></body></html>
