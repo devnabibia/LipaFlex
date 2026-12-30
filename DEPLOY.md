@@ -2,7 +2,7 @@
 
 ## Current pilot stack
 
-The supported deployment path is Docker Compose on a Linux host with persistent PostgreSQL storage. The API and Rust engine share a network namespace; the engine is an internal service and must not be exposed publicly.
+The supported deployment path is Docker Compose on a Linux host with persistent PostgreSQL storage. The Rust server is a single process that serves both the API and the built frontend.
 
 1. Point a domain's A record at the host and allow inbound ports 22, 80 and 443.
 2. Create a `.env` file with unique, randomly generated values for `DB_PASSWORD`, `ADMIN_KEY` and `PARTNER_KEY`. Do not commit this file.
@@ -13,7 +13,7 @@ The supported deployment path is Docker Compose on a Linux host with persistent 
 
 ## Render container deployment
 
-The repository root `Dockerfile` builds both the Go API and Rust quote engine into one web-service container. Configure the Render web service to use the repository root, Docker runtime, `master` branch, Singapore region and `/health` health check. Set:
+The repository root `Dockerfile` builds the TypeScript frontend and the Rust server into one web-service container. Configure the Render web service to use the repository root, Docker runtime, `master` branch, Singapore region and `/health` health check. Set:
 - `DATABASE_URL` — a persistent PostgreSQL connection string (Supabase or paid managed Postgres).
 - `ADMIN_KEY` — long random admin secret.
 - `PARTNER_KEY` — separate long random lender callback secret.

@@ -1,25 +1,22 @@
-# Build the instalment engine.
-FROM rust:1-bookworm AS engine-build
-WORKDIR /src/engine
-COPY engine/Cargo.toml engine/Cargo.lock ./
-COPY engine/src ./src
+# Build the TypeScript frontend.
+FROM node:22-bookworm-slim AS web
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Build the Rust server.
+FROM rust:1-bookworm AS server
+WORKDIR /src
+COPY server/ ./
 RUN cargo build --release --locked
 
-# Build the Go API.
-FROM golang:1.22-bookworm AS api-build
-WORKDIR /src/api
-COPY api/go.mod api/go.sum ./
-RUN go mod download
-COPY api/ ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/lipaflex-api .
-
-# Run both processes in one Render web service.
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata && rm -rf /var/lib/apt/lists/*
-COPY --from=engine-build /src/engine/target/release/engine /usr/local/bin/lipaflex-engine
-COPY --from=api-build /out/lipaflex-api /usr/local/bin/lipaflex-api
-COPY deploy/start-container.sh /usr/local/bin/start-container
-RUN chmod 0555 /usr/local/bin/start-container /usr/local/bin/lipaflex-api /usr/local/bin/lipaflex-engine
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=server /src/target/release/lipaflex /usr/local/bin/lipaflex
+COPY --from=web /src/dist /srv/web
+ENV STATIC_DIR=/srv/web
 USER 65532:65532
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/start-container"]
+CMD ["lipaflex"]

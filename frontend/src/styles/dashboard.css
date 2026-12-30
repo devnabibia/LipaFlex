@@ -1,0 +1,33 @@
+:root{font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;color:#0b2a5b;background:#eef4fb}
+*{box-sizing:border-box}body{margin:0}.top{height:72px;background:#fff;border-bottom:1px solid #e3eaf1;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1120px)/2))}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px}.brand span{color:#1663c7}.tag{font-size:12px;color:#1663c7;background:#e5f7f4;padding:8px 12px;border-radius:50px;font-weight:750}
+main{max-width:1120px;margin:36px auto;padding:0 22px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}h1{font-size:30px;letter-spacing:-1px;margin:0}.sub{color:#73869a;margin:7px 0 0;font-size:14px}
+.panel{background:#fff;border:1px solid #e2e9f0;border-radius:16px;padding:24px;box-shadow:0 8px 28px #0b2a5b08;margin-bottom:20px}
+form{display:flex;gap:12px;max-width:540px}form.stack{flex-direction:column}form.stack input{flex:none;height:46px}[hidden]{display:none!important}input,select,button{font:inherit;border-radius:9px;height:46px}input,select{border:1px solid #d7e0e9;padding:0 13px;flex:1;min-width:0;background:#fff;color:#0b2a5b}input:focus{outline:3px solid #1663c733;border-color:#1663c7}button{border:0;background:#0b2a5b;color:white;padding:0 19px;font-weight:750;cursor:pointer}button:hover{background:#154785}button:disabled{opacity:.55}
+#err{color:#b4233d;font-size:13px;min-height:20px;margin:12px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.metric{background:#fff;border:1px solid #e2e9f0;border-radius:14px;padding:19px}.metric small{display:block;color:#73869a;font-size:12px;font-weight:650}.metric strong{display:block;font-size:23px;letter-spacing:-.6px;margin-top:8px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;color:#73869a;font-size:11px;letter-spacing:.8px;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid #e5ebf1}td{padding:15px 12px;border-bottom:1px solid #edf1f5;font-size:13px}tbody tr:last-child td{border-bottom:0}.status{display:inline-block;border-radius:40px;padding:5px 9px;font-size:11px;font-weight:750;background:#eef2f6;color:#53687c}.active,.completed{background:#e5f7f0;color:#087f55}.pending_partner{background:#fff5df;color:#946200}.declined,.cancelled{background:#fcebed;color:#b4233d}.empty{text-align:center;padding:35px;color:#8292a2;font-size:14px}
+#results[hidden]{display:none}.actions button{height:32px;padding:0 10px;font-size:11px;background:#fff;color:#b4233d;border:1px solid #f1cbd1}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.top{height:62px;padding:0 16px}main{padding:0 14px;margin:24px auto}.panel{padding:17px}form{flex-direction:column}form button{width:100%}.metrics{gap:9px}.metric{padding:14px}.metric strong{font-size:19px}h1{font-size:26px}}
+header,.top{background:#0b2a5b;border:0;color:#fff}.brand span{color:#ffb627}.tag{background:#ffb627;color:#0b2a5b}button{border-radius:40px}
+/* brand: white header, dark blue lettering, blue and teal */
+header,.top{background:#fff;color:#0b2a5b;border-bottom:3px solid #0d9488}
+.brand,.brand b,.brand span{color:#0b2a5b!important}
+.tag{background:#e0f5f3;color:#0b6e66}
+.btn{background:#1663c7;color:#fff}
+.hero{background:#eef4fb;color:#0b2a5b}.calc{border:2px solid #cddcef}
+:focus-visible{outline-color:#0d9488}
+/* FlexPay brand palette */
+:root{color:#123F46;background:#F2F7F7}
+body{background:#F2F7F7;color:#123F46}
+header,.top{background:#fff;color:#123F46;border-bottom:3px solid #16A6A0}
+.brand,.brand b,.brand span{color:#123F46!important}
+.tag{background:#e1f4f3;color:#123F46}
+.panel,.metric{background:#fff;color:#123F46;border-color:#d8e8e7}
+.sub,.metric small,th{color:#526d70}
+input,select{border-color:#c9dddc;color:#123F46}
+input:focus{outline-color:#16A6A055;border-color:#16A6A0}
+button{background:#16A6A0;color:#fff}
+button:hover{background:#128b86}
+:focus-visible{outline-color:#16A6A0}

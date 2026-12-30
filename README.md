@@ -1,13 +1,12 @@
 # LipaFlex
 
-LipaFlex is a Kenyan instalment checkout and merchant settlement platform. The current repository is an early-stage MVP with a Go API, a Rust quote/affordability engine, PostgreSQL persistence, a customer checkout and a merchant dashboard.
+LipaFlex is a Kenyan instalment checkout and merchant settlement platform. The current repository is an early-stage MVP with a Rust server, a TypeScript frontend, PostgreSQL persistence, a customer checkout and a merchant dashboard.
 
 ## Current architecture
 
-- **Go API** — merchant onboarding, quotes, checkout applications, lender callbacks, payment posting, cancellations and settlements.
-- **Rust engine** — instalment schedule generation and a preliminary affordability check. It does not make a regulated credit decision.
-- **PostgreSQL** — merchants, plans, instalments, payments and audit events.
-- **Web** — secure tokenized customer checkout at `/checkout?token=...` and merchant portal at `/dashboard`.
+- **Rust server** (`server/`, Axum and SQLx) — one binary for onboarding, quotes and affordability pre-check, checkout applications, lender callbacks, payments, cancellations, settlements and background jobs. The pre-check is not a regulated credit decision.
+- **TypeScript frontend** (`frontend/`, Vite, no UI framework) — public pages, customer checkout and savings pages, merchant and admin dashboards.
+- **PostgreSQL** — schema in `server/schema.sql`, applied at start-up.
 
 All monetary values crossing the API and engine are integer KES cents. The checkout displays the total and schedule before accepting the customer's explicit acceptance.
 
@@ -46,7 +45,7 @@ A shop creates a plan in the dashboard and sends the customer the private `/save
 
 ## Run locally
 
-Requirements: Docker Compose (recommended), or Go 1.22+, Rust/Cargo and PostgreSQL 16.
+Requirements: Docker Compose (recommended), or Rust 1.85+, Node.js 22+ and PostgreSQL 16.
 
 1. Create a local `.env` file:
 
@@ -76,7 +75,24 @@ curl -X POST http://localhost:8080/merchants \
   -d '{"name":"Demo Shop"}'
 ```
 
-For local manual setup without Docker, start PostgreSQL, run `cargo run` inside `engine/`, then run the Go API from `api/` with `DATABASE_URL`, `ADMIN_KEY` and `PARTNER_KEY` set. Set `LISTEN_ADDR=0.0.0.0:8080` when the API must accept traffic from outside its process/container.
+For local setup without Docker, start PostgreSQL, then:
+
+```bash
+(cd frontend && npm ci && npm run build)
+cd server
+DATABASE_URL=postgres://... ADMIN_KEY=... PARTNER_KEY=... cargo run
+```
+
+`STATIC_DIR` points the server at the built frontend (default `../frontend/dist`).
+
+## Tests
+
+```bash
+(cd frontend && npm ci && npm run build)
+cd server
+cargo test                                                   # unit tests
+TEST_DATABASE_URL=postgres://... cargo test -- --ignored     # end to end, use a throwaway database
+```
 
 ## Important production boundary
 

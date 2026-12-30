@@ -14,7 +14,7 @@ LipaFlex's API is deployed in the Daraja-reachable Render environment, but M-Pes
 ## Integration requirements before enabling payment initiation
 
 - OAuth access tokens must be cached and refreshed safely; do not request a new token for every payment.
-- Use the STK Push endpoint only from the Go API. The browser must never receive Consumer Secret or Passkey.
+- Use the STK Push endpoint only from the Rust server. The browser must never receive Consumer Secret or Passkey.
 - Persist each CheckoutRequestID and the exact plan, phone and amount before processing a callback.
 - Treat callbacks as untrusted input: validate the callback token, correlate CheckoutRequestID to a pending request, compare amount and phone, reject duplicates, and confirm transaction status with Safaricom before crediting a repayment.
 - Store the M-Pesa receipt as a unique payment reference. Repeated callbacks must be idempotent.
