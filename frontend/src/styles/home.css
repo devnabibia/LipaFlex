@@ -46,3 +46,16 @@ input:focus{outline-color:#16A6A055;border-color:#16A6A0}
 .tag{background:#e1f4f3;color:#123F46}
 .contact summary{background:#16A6A0;color:#fff}
 .shops{background:#F2F7F7}
+
+/* LipaFlex site footer */
+.site-footer{background:#102b46;color:#eaf2f8;padding:48px max(22px,calc((100% - 1100px)/2)) 22px;font-size:14px}
+.site-footer .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:34px}
+.site-footer .brand,.site-footer .brand b{color:#fff!important;font-size:25px}
+.site-footer p{color:#c3d1df;line-height:1.7;margin:12px 0}
+.site-footer h2{font-size:14px;color:#fff;margin:4px 0 16px}
+.site-footer .footer-grid section>a{display:block;color:#d1deea;margin:0 0 12px;text-decoration:none}
+.site-footer .footer-grid section>a:hover{color:#56d2c4}
+.site-footer .footer-safety{font-size:12px;border-left:3px solid #16a6a0;padding-left:12px}
+.site-footer .footer-bottom{border-top:1px solid #34506a;margin-top:34px;padding-top:18px;display:flex;justify-content:space-between;gap:16px;color:#b6c5d4;font-size:12px}
+@media(max-width:760px){.site-footer .footer-grid{grid-template-columns:1fr 1fr;gap:26px}.site-footer .footer-about{grid-column:1/-1}.site-footer .footer-bottom{flex-direction:column}}
+@media(max-width:440px){.site-footer .footer-grid{grid-template-columns:1fr}}
