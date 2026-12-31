@@ -27,10 +27,11 @@ use crate::http::{fail, ok, App, AppState, Limiter, Reply};
 const SCHEMA: &str = include_str!("../schema.sql");
 
 /// URL path and the built frontend file that serves it.
-const PAGES: [(&str, &str); 8] = [
+const PAGES: [(&str, &str); 9] = [
     ("/", "home.html"),
     ("/checkout", "checkout.html"),
     ("/help", "help.html"),
+    ("/contact", "contact.html"),
     ("/dashboard", "dashboard.html"),
     ("/admin", "admin.html"),
     ("/save", "save.html"),
