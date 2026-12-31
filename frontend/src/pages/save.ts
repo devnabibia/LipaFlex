@@ -29,6 +29,8 @@ async function load(): Promise<void> {
   $("amounts").textContent = `${money(g.saved)} saved of ${money(g.price)}. ${money(g.price - g.saved)} to go.`;
   $("state").textContent = text[g.status];
   $("code").textContent = g.code;
+  $("pay").hidden = !(g.pay && g.status === "saving");
+  $<HTMLInputElement>("amount").max = String(Math.floor((g.price - g.saved) / 100));
   $("terms").hidden = accept.hidden = g.status !== "invited";
   cancel.hidden = !["invited", "saving", "ready"].includes(g.status);
   const paid = await request<{ date: string; amount: number }[]>(`${base}/payments`);
@@ -36,6 +38,16 @@ async function load(): Promise<void> {
 }
 
 accept.onclick = () => post(`${base}/accept`).then(load).catch(show);
+
+$<HTMLFormElement>("pay").onsubmit = (event) => {
+  event.preventDefault();
+  const amount = Number($<HTMLInputElement>("amount").value) * 100;
+  post(`${base}/pay`, { amount })
+    .then(() => {
+      $("state").textContent = "Enter your PIN on your phone, then reload this page in a minute.";
+    })
+    .catch(show);
+};
 
 let armed = false;
 cancel.onclick = () => {

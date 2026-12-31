@@ -72,3 +72,18 @@ CREATE TABLE IF NOT EXISTS account_tokens (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS account_tokens_expiry_idx ON account_tokens (expires_at);
+
+-- A checkout link is good for one application.
+ALTER TABLE checkout_sessions ADD COLUMN IF NOT EXISTS plan_id text REFERENCES plans;
+
+-- M-Pesa prompts for savings plans.
+CREATE TABLE IF NOT EXISTS mpesa_requests (
+  id bigserial PRIMARY KEY, goal_id text NOT NULL REFERENCES goals, amount bigint NOT NULL,
+  checkout_id text UNIQUE, receipt text UNIQUE, status text NOT NULL DEFAULT 'pending',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS mpesa_open_idx ON mpesa_requests (goal_id) WHERE status = 'pending';
+
+-- Failing numbers stop being retried, and handled M-Pesa exceptions keep a note.
+ALTER TABLE instalments ADD COLUMN IF NOT EXISTS sms_failures int NOT NULL DEFAULT 0;
+ALTER TABLE mpesa_requests ADD COLUMN IF NOT EXISTS note text;

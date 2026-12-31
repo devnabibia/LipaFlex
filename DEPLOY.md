@@ -28,7 +28,7 @@ Do not use a Render Free Postgres database for ongoing customer data: it expires
 - **Merchant checkout security:** Replace the demo merchant-key checkout flow with short-lived, server-issued checkout sessions or signed checkout links. Never embed a merchant API key in a public storefront.
 - **Customer protection:** Complete Kenyan legal review covering applicable credit, consumer-protection and data-protection requirements. Publish clear fees, repayment terms, complaints and dispute processes.
 - **Data protection:** Minimise personal data, define retention/deletion schedules, restrict access, encrypt sensitive data in transit and at rest, and complete required privacy assessments.
-- **Notifications:** Integrate an SMS provider with delivery tracking, opt-out/consent handling and retry controls. Current reminders are logged only.
+- **Notifications:** Africa's Talking sending is built (see README). Still needed: a live account and approved sender ID, delivery reports, and opt-out/consent handling.
 - **Security:** Add partner-specific credentials/signature verification, secret rotation, stronger admin authentication, rate limits at the edge, dependency scanning and an independent security review.
 - **Operations:** Add structured logs, metrics, alerting, database connection limits, tested migrations, backup restoration drills and incident-response procedures.
 - **Testing:** Run unit, integration, concurrency, abuse and end-to-end tests against a non-production environment before onboarding a pilot merchant.

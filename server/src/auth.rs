@@ -17,6 +17,7 @@ use crate::{email, http::*, security::*};
 
 const SESSION_SECONDS: i64 = 12 * 60 * 60;
 const MAX_SIGNUPS: u32 = 5; // per address per hour
+const MAX_EMAILS: u32 = 5; // verification and reset requests per address per hour
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
@@ -38,6 +39,15 @@ fn input(body: &Bytes, message: &str) -> Result<Input, Error> {
 
 fn bad(message: &str) -> Error {
     fail(StatusCode::BAD_REQUEST, message)
+}
+
+/// Stops the public email endpoints being used to flood someone's inbox.
+fn limit_emails(app: &App, headers: &HeaderMap, peer: SocketAddr) -> Result<(), Error> {
+    let ip = client_ip(headers, Some(peer));
+    if app.emails.count(&ip, Duration::from_secs(3600), 1) > MAX_EMAILS {
+        return Err(fail(StatusCode::TOO_MANY_REQUESTS, "too many email requests, try again later"));
+    }
+    Ok(())
 }
 
 /// Returns the API key once; only its hash is stored.
@@ -225,6 +235,11 @@ async fn replace_password(app: &App, merchant: i64, password: String) -> Result<
         .bind(merchant)
         .execute(&mut *tx)
         .await?;
+    // Any other reset link still in an inbox stops working too.
+    sqlx::query("DELETE FROM account_tokens WHERE merchant_id = $1 AND purpose = 'reset'")
+        .bind(merchant)
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
     Ok(())
 }
@@ -321,7 +336,14 @@ pub async fn verify_email(_: SameOrigin, State(app): State<AppState>, body: Byte
     ok(json!({ "status": "verified" }))
 }
 
-pub async fn resend_verification(_: SameOrigin, State(app): State<AppState>, body: Bytes) -> Reply {
+pub async fn resend_verification(
+    _: SameOrigin,
+    State(app): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Reply {
+    limit_emails(&app, &headers, peer)?;
     let v = input(&body, "email required")?;
     let verified: Result<Option<bool>, _> = sqlx::query_scalar("SELECT email_verified FROM merchants WHERE email = $1")
         .bind(&v.email)
@@ -335,7 +357,14 @@ pub async fn resend_verification(_: SameOrigin, State(app): State<AppState>, bod
     ok(json!({ "status": "if verification is required, a link has been sent" }))
 }
 
-pub async fn forgot_password(_: SameOrigin, State(app): State<AppState>, body: Bytes) -> Reply {
+pub async fn forgot_password(
+    _: SameOrigin,
+    State(app): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Reply {
+    limit_emails(&app, &headers, peer)?;
     let v = input(&body, "email required")?;
     // Return the same response whether or not the account exists.
     let exists: bool =

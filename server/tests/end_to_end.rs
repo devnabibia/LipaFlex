@@ -76,7 +76,20 @@ async fn full_lifecycle() {
     let plan_path = format!("/plans/{}", plan["id"].as_str().unwrap());
     let (s, list) = call(&c, get.clone(), "/plans/pending", "p", none.clone()).await;
     assert_eq!(s, 200, "{list}");
+    // Simulate a lender that takes months: approval must restart the schedule.
+    let db = sqlx::PgPool::connect(&std::env::var("TEST_DATABASE_URL").unwrap()).await.unwrap();
+    let id = plan["id"].as_str().unwrap();
+    sqlx::query("UPDATE instalments SET due = due - 90 WHERE plan_id = $1").bind(id).execute(&db).await.unwrap();
     assert_eq!(call(&c, post.clone(), &format!("{plan_path}/activate"), "p", none.clone()).await.0, 200);
+    let wrong: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM instalments WHERE plan_id = $1
+         AND due <> ((now() AT TIME ZONE 'Africa/Nairobi')::date + make_interval(months => number))::date",
+    )
+    .bind(id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(wrong, 0);
     let pay = json!({"ref": format!("R-{unique}"), "amount": 1000});
     for _ in 0..2 {
         let (s, v) = call(&c, post.clone(), &format!("{plan_path}/payments"), "p", pay.clone()).await;
@@ -88,6 +101,8 @@ async fn full_lifecycle() {
     assert_eq!((s, plans[0]["balance"].as_i64()), (200, Some(3149000)), "{plans}");
     let (s, v) = call(&c, post.clone(), &format!("{plan_path}/refund"), "p", none.clone()).await;
     assert_eq!((s, v["refund_due"].as_i64()), (200, Some(1000)));
+    let (s, v) = call(&c, post.clone(), &format!("{plan_path}/refund"), "p", none.clone()).await;
+    assert_eq!((s, v["refund_due"].as_i64()), (200, Some(1000)), "repeat");
 
     // Public checkout link: the link fixes the price, whatever the customer sends.
     let (s, link) = call(&c, post.clone(), "/checkout-links", key, json!({"price": 3000000, "months": 3})).await;
@@ -97,8 +112,11 @@ async fn full_lifecycle() {
     assert_eq!(call(&c, get.clone(), &session, "", none.clone()).await.1["merchant"], "Shop");
     assert_eq!(call(&c, post.clone(), &format!("{session}/quotes"), "", json!({})).await.1["total"], 3150000);
     application["price"] = json!(1);
-    let (s, v) = call(&c, post.clone(), &format!("{session}/applications"), "", application).await;
+    let (s, v) = call(&c, post.clone(), &format!("{session}/applications"), "", application.clone()).await;
     assert_eq!((s, v["price"].as_i64()), (201, Some(3000000)), "{v}");
+    // The link is now used up.
+    let again = call(&c, post.clone(), &format!("{session}/applications"), "", application).await.0;
+    assert_eq!(again, 404);
 
     // Savings plan: accept, pay, collect with the code.
     let (s, goal) = call(&c, post.clone(), "/goals", key, json!({"phone": "254700000000", "item": "Fridge", "price": 5000})).await;
@@ -137,6 +155,18 @@ async fn full_lifecycle() {
     let merchant = shops.as_array().unwrap().iter().find(|m| m["email"] == email.as_str()).unwrap()["id"].as_i64().unwrap();
     assert_eq!(call(&c, post.clone(), &format!("/admin/merchants/{merchant}/suspend"), "a", none.clone()).await.0, 200);
     assert_eq!(call(&c, get.clone(), "/plans", key, none.clone()).await.0, 401);
+
+    // Email requests are capped per address.
+    let ask = json!({"email": "nobody@example.com"});
+    for _ in 0..5 {
+        assert_eq!(call(&c, post.clone(), "/auth/forgot-password", "", ask.clone()).await.0, 200);
+    }
+    assert_eq!(call(&c, post.clone(), "/auth/resend-verification", "", ask).await.0, 429);
+
+    // Loading the dashboard signed out is not a failed sign-in.
+    for _ in 0..15 {
+        assert_eq!(call(&c, get.clone(), "/auth/me", "", none.clone()).await.0, 401);
+    }
 
     // Ten failures from one address are followed by a block.
     for _ in 0..10 {

@@ -47,7 +47,7 @@ see.onclick = async () => {
     row("Purchase amount", kes(quoted.price));
     row("Service fee", kes(quoted.fee));
     row("Total repayment", kes(quoted.total), true);
-    for (const i of quoted.instalments) row(`Instalment ${i.number} · ${i.due}`, kes(i.amount));
+    for (const i of quoted.instalments) row(`Instalment ${i.number} · ${i.number} month${i.number > 1 ? "s" : ""} after approval`, kes(i.amount));
     slip.hidden = false;
     form.hidden = false;
   } catch (e) {
