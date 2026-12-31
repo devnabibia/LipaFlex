@@ -77,7 +77,12 @@ pub async fn get(State(app): State<AppState>, Path(token): Path<String>) -> Repl
         .await?
         .ok_or_else(|| not_found("savings plan not found"))?;
     let code = if status == "ready" { code } else { String::new() };
-    ok(json!({ "id": id, "merchant": shop, "item": item, "status": status,
+    let pay: bool = sqlx::query_scalar("SELECT merchant_id = $2 FROM goals WHERE id = $1")
+        .bind(&id)
+        .bind(app.mpesa.as_ref().map_or(0, |m| m.merchant))
+        .fetch_one(&app.db)
+        .await?;
+    ok(json!({ "pay": pay, "id": id, "merchant": shop, "item": item, "status": status,
                "price": price, "saved": saved, "code": code }))
 }
 
@@ -121,6 +126,14 @@ pub async fn deposit(_: Partner, State(app): State<AppState>, Path(id): Path<Str
     let v: Input = parse(&body, message)?;
     if v.r#ref.is_empty() || v.amount <= 0 {
         return Err(fail(StatusCode::BAD_REQUEST, message));
+    }
+    let direct: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM goals WHERE id = $1 AND merchant_id = $2)")
+        .bind(&id)
+        .bind(app.mpesa.as_ref().map_or(0, |m| m.merchant))
+        .fetch_one(&app.db)
+        .await?;
+    if direct {
+        return Err(conflict("this shop collects its own payments"));
     }
     let mut tx = app.db.begin().await?;
     // The row lock serialises deposits on one plan.
@@ -199,14 +212,17 @@ struct Summary {
     status: String,
     price: i64,
     saved: i64,
+    refund_due: bool,
 }
 
 pub async fn for_merchant(Merchant(merchant): Merchant, State(app): State<AppState>) -> Reply {
     let rows: Vec<Summary> = sqlx::query_as(
-        "SELECT id, phone, item, status, price, saved FROM goals
+        "SELECT id, phone, item, status, price, saved,
+         status = 'cancelled' AND saved > 0 AND refund_ref IS NULL AND merchant_id = $2 AS refund_due FROM goals
          WHERE merchant_id = $1 ORDER BY created_at DESC LIMIT 100",
     )
     .bind(merchant)
+    .bind(app.mpesa.as_ref().map_or(0, |m| m.merchant))
     .fetch_all(&app.db)
     .await?;
     ok(rows)
@@ -215,9 +231,11 @@ pub async fn for_merchant(Merchant(merchant): Merchant, State(app): State<AppSta
 /// Cancelled plans with money to return.
 pub async fn refunds(_: Partner, State(app): State<AppState>) -> Reply {
     let rows: Vec<Summary> = sqlx::query_as(
-        "SELECT id, phone, item, status, price, saved FROM goals
-         WHERE status = 'cancelled' AND saved > 0 AND refund_ref IS NULL ORDER BY created_at LIMIT 200",
+        "SELECT id, phone, item, status, price, saved, true AS refund_due FROM goals
+         WHERE status = 'cancelled' AND saved > 0 AND refund_ref IS NULL AND merchant_id <> $1
+         ORDER BY created_at LIMIT 200",
     )
+    .bind(app.mpesa.as_ref().map_or(0, |m| m.merchant))
     .fetch_all(&app.db)
     .await?;
     ok(rows)
@@ -267,4 +285,28 @@ pub async fn history(State(app): State<AppState>, Path(token): Path<String>) -> 
     .await?;
     let list: Vec<_> = rows.into_iter().map(|(date, amount)| json!({ "date": date, "amount": amount })).collect();
     ok(list)
+}
+
+/// The pilot shop records the reference of a refund it has sent itself.
+pub async fn mark_returned(
+    Merchant(merchant): Merchant,
+    State(app): State<AppState>,
+    Path(id): Path<String>,
+    body: Bytes,
+) -> Reply {
+    let v: Input = parse(&body, "ref required")?;
+    if v.r#ref.trim().is_empty() || app.mpesa.as_ref().map(|m| m.merchant) != Some(merchant) {
+        return Err(fail(StatusCode::BAD_REQUEST, "ref required"));
+    }
+    let done = sqlx::query(
+        "UPDATE goals SET refund_ref = $3 WHERE id = $1 AND merchant_id = $2
+         AND status = 'cancelled' AND saved > 0 AND refund_ref IS NULL",
+    )
+    .bind(id)
+    .bind(merchant)
+    .bind(v.r#ref.trim())
+    .execute(&app.db)
+    .await
+    .map_err(|_| conflict("ref already used"))?;
+    changed(done, "refunded")
 }

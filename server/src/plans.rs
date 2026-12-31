@@ -11,9 +11,10 @@ use serde_json::json;
 
 use crate::{
     http::*,
-    jobs::LATE_FEE_BPS,
+    jobs::{today, LATE_FEE_BPS, SUPPORT},
     quote::{quote as calculate, Quote, FEE_BPS},
     security::{hash, random_hex, valid_phone},
+    sms,
 };
 
 pub const COMMISSION_BPS: i64 = 300; // 3% merchant commission
@@ -30,10 +31,6 @@ struct Application {
     accepted_total: i64,
 }
 
-fn today() -> NaiveDate {
-    Utc::now().date_naive()
-}
-
 fn show_quote(price: i64, months: i64) -> Reply {
     let q = calculate(price, months, FEE_BPS, 0, 0, today())
         .ok_or_else(|| fail(StatusCode::BAD_REQUEST, "check the price and months"))?;
@@ -46,7 +43,8 @@ pub async fn quote(_: Merchant, body: Bytes) -> Reply {
     show_quote(v.price, v.months)
 }
 
-async fn apply(app: &App, merchant: i64, v: Application) -> Reply {
+/// `link` is the checkout session to use up, for applications made through one.
+async fn apply(app: &App, merchant: i64, link: Option<i64>, v: Application) -> Reply {
     if !valid_phone(&v.phone) || !v.consent {
         return Err(fail(StatusCode::BAD_REQUEST, "a 254 phone number and customer consent are required"));
     }
@@ -79,6 +77,17 @@ async fn apply(app: &App, merchant: i64, v: Application) -> Reply {
             .execute(&mut *tx)
             .await?;
     }
+    if let Some(link) = link {
+        // Same transaction as the plan, so a double submit cannot create two.
+        let used = sqlx::query("UPDATE checkout_sessions SET plan_id = $2 WHERE id = $1 AND plan_id IS NULL")
+            .bind(link)
+            .bind(&id)
+            .execute(&mut *tx)
+            .await?;
+        if used.rows_affected() != 1 {
+            return Err(fail(StatusCode::CONFLICT, "this checkout link has already been used"));
+        }
+    }
     tx.commit().await?;
     reply(
         StatusCode::CREATED,
@@ -88,7 +97,7 @@ async fn apply(app: &App, merchant: i64, v: Application) -> Reply {
 }
 
 pub async fn checkout(Merchant(merchant): Merchant, State(app): State<AppState>, body: Bytes) -> Reply {
-    apply(&app, merchant, parse(&body, "invalid application")?).await
+    apply(&app, merchant, None, parse(&body, "invalid application")?).await
 }
 
 /// Issues a short-lived, opaque public checkout URL for one purchase.
@@ -115,6 +124,8 @@ pub async fn create_link(Merchant(merchant): Merchant, State(app): State<AppStat
 #[derive(Serialize, sqlx::FromRow)]
 pub struct Session {
     #[serde(skip)]
+    id: i64,
+    #[serde(skip)]
     merchant_id: i64,
     merchant: String,
     price: i64,
@@ -125,16 +136,17 @@ pub struct Session {
 /// Authenticates a public checkout link without exposing a merchant API key.
 async fn session(app: &App, token: &str) -> Result<Session, Error> {
     sqlx::query_as(
-        "SELECT s.merchant_id, m.name AS merchant, s.price, s.months, s.expires_at
+        "SELECT s.id, s.merchant_id, m.name AS merchant, s.price, s.months, s.expires_at
          FROM checkout_sessions s JOIN merchants m ON m.id = s.merchant_id
-         WHERE s.token_hash = $1 AND s.expires_at > now() AND m.status = 'active'",
+         WHERE s.token_hash = $1 AND s.expires_at > now() AND s.plan_id IS NULL
+         AND m.status = 'active'",
     )
     .bind(hash(token))
     .fetch_optional(&app.db)
     .await
     .ok()
     .flatten()
-    .ok_or_else(|| fail(StatusCode::NOT_FOUND, "checkout link not found or expired"))
+    .ok_or_else(|| fail(StatusCode::NOT_FOUND, "checkout link not found, expired or already used"))
 }
 
 pub async fn get_session(State(app): State<AppState>, Path(token): Path<String>) -> Reply {
@@ -151,19 +163,59 @@ pub async fn session_apply(State(app): State<AppState>, Path(token): Path<String
     let mut v: Application = parse(&body, "invalid application")?;
     // The link fixes the terms; the customer cannot change them.
     (v.price, v.months) = (s.price, s.months.into());
-    apply(&app, s.merchant_id, v).await
+    apply(&app, s.merchant_id, Some(s.id), v).await
 }
 
 async fn decide(app: &App, id: &str, status: &str) -> Reply {
+    let mut tx = app.db.begin().await?;
     let done = sqlx::query("UPDATE plans SET status = $2 WHERE id = $1 AND status = 'pending_partner'")
         .bind(id)
         .bind(status)
-        .execute(&app.db)
+        .execute(&mut *tx)
         .await?;
     if done.rows_affected() != 1 {
         return Err(fail(StatusCode::CONFLICT, "no pending plan"));
     }
+    if status == "active" {
+        // Months are counted from approval, so a slow decision cannot make a payment late.
+        sqlx::query("UPDATE instalments SET due = ($2::date + make_interval(months => number))::date WHERE plan_id = $1")
+            .bind(id)
+            .bind(today())
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
+    if status == "active" {
+        send_schedule(app, id).await;
+    }
     ok(json!({ "status": status }))
+}
+
+/// Texts the customer the real dates. Sent in the background so the lender is
+/// not kept waiting; if it fails, the reminders still go out.
+async fn send_schedule(app: &App, id: &str) {
+    let Some(config) = app.sms.clone() else { return };
+    let found: Result<(String, String, i64, i64, i64, NaiveDate), _> = sqlx::query_as(
+        "SELECT p.phone, m.name, p.total, count(*), min(i.amount), min(i.due)
+         FROM plans p JOIN merchants m ON m.id = p.merchant_id JOIN instalments i ON i.plan_id = p.id
+         WHERE p.id = $1 GROUP BY p.id, m.name",
+    )
+    .bind(id)
+    .fetch_one(&app.db)
+    .await;
+    let Ok((phone, shop, total, count, first, due)) = found else { return };
+    let text = format!(
+        "LipaFlex: your plan with {shop} is approved. Total {} in {count} monthly instalment(s). \
+         First: {} due {due}. Help: {SUPPORT}",
+        sms::kes(total),
+        sms::kes(first)
+    );
+    let (client, id) = (app.client.clone(), id.to_owned());
+    tokio::spawn(async move {
+        if let Err(e) = sms::send(&client, &config, &phone, &text).await {
+            eprintln!("approval sms plan={id}: {e}");
+        }
+    });
 }
 
 /// Called by the credit partner once it approves the loan.
@@ -196,9 +248,17 @@ pub async fn cancel_active(_: Partner, State(app): State<AppState>, Path(id): Pa
     let paid: Option<i64> = sqlx::query_scalar(
         "UPDATE plans SET status = 'cancelled' WHERE id = $1 AND status IN ('active','completed') RETURNING paid",
     )
-    .bind(id)
+    .bind(&id)
     .fetch_optional(&app.db)
     .await?;
+    // A lender that missed the first reply can ask again and get the same figure.
+    let paid = match paid {
+        Some(paid) => Some(paid),
+        None => sqlx::query_scalar("SELECT paid FROM plans WHERE id = $1 AND status = 'cancelled' AND paid > 0")
+            .bind(&id)
+            .fetch_optional(&app.db)
+            .await?,
+    };
     let paid = paid.ok_or_else(|| fail(StatusCode::CONFLICT, "no approved plan"))?;
     ok(json!({ "status": "cancelled", "refund_due": paid }))
 }
@@ -232,10 +292,11 @@ pub async fn merchant_plans(Merchant(merchant): Merchant, State(app): State<AppS
     let rows: Vec<(String, String, i64, i64, i64, String, String, bool)> = sqlx::query_as(
         "SELECT id, phone, price, paid, total, status, to_char(consented_at, 'YYYY-MM-DD'),
          status = 'active' AND paid < (SELECT coalesce(sum(amount),0) FROM instalments i
-                                       WHERE i.plan_id = plans.id AND i.due < current_date)
+                                       WHERE i.plan_id = plans.id AND i.due < $2)
          FROM plans WHERE merchant_id = $1 ORDER BY consented_at DESC LIMIT 100",
     )
     .bind(merchant)
+    .bind(today())
     .fetch_all(&app.db)
     .await?;
     let list: Vec<_> = rows
@@ -322,7 +383,8 @@ pub async fn settlements(Merchant(merchant): Merchant, State(app): State<AppStat
     .fetch_one(&app.db)
     .await?;
     ok(json!({ "plans": count, "gross": gross, "commission": fee, "net": gross - fee,
-               "savings_gross": s_gross, "savings_commission": s_fee, "savings_net": s_gross - s_fee }))
+               "savings_gross": s_gross, "savings_commission": s_fee, "savings_net": s_gross - s_fee,
+               "savings_direct": app.mpesa.as_ref().is_some_and(|m| m.merchant == merchant) }))
 }
 
 #[cfg(test)]

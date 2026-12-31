@@ -3,9 +3,11 @@ mod email;
 mod goals;
 mod http;
 mod jobs;
+mod mpesa;
 mod plans;
 mod quote;
 mod security;
+mod sms;
 
 use std::{net::SocketAddr, path::Path, sync::Arc, time::Duration};
 
@@ -66,6 +68,12 @@ fn router(app: AppState, web: &Path) -> Router {
         .route("/saving/{token}/accept", post(goals::accept))
         .route("/saving/{token}/cancel", post(goals::cancel_by_customer))
         .route("/saving/{token}/payments", get(goals::history))
+        .route("/saving/{token}/pay", post(mpesa::pay))
+        .route("/mpesa/callback/{token}/{id}", post(mpesa::callback))
+        .route("/admin/mpesa", get(mpesa::exceptions))
+        .route("/admin/mpesa/{id}/check", post(mpesa::recheck))
+        .route("/admin/mpesa/{id}/close", post(mpesa::close))
+        .route("/goals/{id}/returned", post(goals::mark_returned))
         .route("/goals", get(goals::for_merchant).post(goals::create))
         .route("/goals/refunds", get(goals::refunds))
         .route("/goals/{id}/link", post(goals::reissue_link))
@@ -145,15 +153,33 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .connect(&database_url)
         .await?;
     sqlx::raw_sql(SCHEMA).execute(&db).await?;
-    tokio::spawn(jobs::run(db.clone()));
+    let client = reqwest::Client::new();
+    let sms = sms::Config::from_env();
+    let mpesa = mpesa::Config::from_env()?.map(Arc::new);
+    if let Some(config) = mpesa.clone() {
+        let (db, client) = (db.clone(), client.clone());
+        tokio::spawn(async move {
+            let mut every = tokio::time::interval(Duration::from_secs(60));
+            loop {
+                every.tick().await;
+                if let Err(e) = mpesa::reconcile(&db, &client, &config).await {
+                    eprintln!("mpesa reconcile: {e}");
+                }
+            }
+        });
+    }
+    tokio::spawn(jobs::run(db.clone(), client.clone(), sms.clone()));
 
     let app = Arc::new(App {
         db,
-        client: reqwest::Client::new(),
+        client,
+        sms,
+        mpesa,
         admin_key,
         partner_key,
         failures: Limiter::default(),
         signups: Limiter::default(),
+        emails: Limiter::default(),
     });
     let address = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
     let listener = tokio::net::TcpListener::bind(&address).await?;

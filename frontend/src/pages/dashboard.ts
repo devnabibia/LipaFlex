@@ -139,6 +139,12 @@ function goalRow(g: Goal): HTMLTableRowElement {
       }),
     );
   }
+  if (g.refund_due) {
+    const ref = el("input");
+    ref.placeholder = "Refund M-Pesa code";
+    ref.setAttribute("aria-label", "Refund M-Pesa code");
+    cell.append(ref, button("Mark refunded", () => act("/returned", { ref: ref.value })));
+  }
   if (g.status !== "collected") {
     cell.append(
       button("New link", () =>
@@ -156,7 +162,9 @@ function goalRow(g: Goal): HTMLTableRowElement {
 
 async function loadGoals(): Promise<void> {
   const [list, s] = await Promise.all([get<Goal[]>("/goals"), get<Settlements>("/settlements")]);
-  $("savingsNet").textContent = `Due to you: ${kes(s.savings_net)}`;
+  $("savingsNet").textContent = s.savings_direct
+    ? `You collect directly. Commission due to LipaFlex: ${kes(s.savings_commission)}`
+    : `Due to you: ${kes(s.savings_net)}`;
   $("goals").replaceChildren(...list.map(goalRow));
 }
 

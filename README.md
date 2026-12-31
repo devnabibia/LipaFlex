@@ -15,7 +15,7 @@ All monetary values crossing the API and engine are integer KES cents. The check
 1. Create a merchant through the admin-protected endpoint.
 2. Sign in to `/dashboard` with email and password. A merchant that only has an API key can add an email sign-in there.
 3. Create a checkout link with a fixed purchase amount and repayment period.
-4. Share the generated `/checkout?token=...` URL with the customer. The link expires after 24 hours.
+4. Share the generated `/checkout?token=...` URL with the customer. The link expires after 24 hours and accepts one application.
 
 Checkout tokens are random, opaque, stored as SHA-256 hashes, and scoped to a single merchant and fixed purchase amount/period. The public customer page never receives the merchant API key.
 
@@ -38,6 +38,18 @@ curl -X POST -H "X-API-Key: $ADMIN_KEY" http://localhost:8080/admin/merchants/ID
 ## Late fees
 
 An instalment not fully paid by its due date (Kenya time) is charged 10% once, checked hourly. Plans accepted before this change are not charged.
+
+## Text messages
+
+Set `AT_USERNAME` and `AT_API_KEY` from Africa's Talking (`sandbox` as the username uses their sandbox), and optionally `AT_SENDER_ID`. Customers get a text when the lender approves a plan, one up to three days before an instalment is due, and one if it is missed. Reminders go between 08:00 and 20:00 Kenya time and are retried if sending fails. Without these settings nothing is sent.
+
+## M-Pesa sandbox (savings plans, one pilot shop)
+
+Set `MPESA_ENV=sandbox`, `MPESA_MERCHANT_ID`, `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_URL` (`https://your-host/mpesa/callback`) and a long random `MPESA_CALLBACK_TOKEN`. That shop's customers can then pay from their savings page. The shop holds the money, sends refunds itself and owes LipaFlex the commission. Use a new shop, with no earlier partner-collected savings. Payments that need a person appear on the `/admin` page, where you can check them again with Safaricom or close them with a note.
+
+## Who collects the money
+
+Instalments are collected by the credit partner, which pays the shop and reports each repayment with `POST /plans/{id}/payments`. Shops never collect instalments. Savings may be collected by the payment partner, or by the pilot shop through M-Pesa.
 
 ## Save-to-buy
 

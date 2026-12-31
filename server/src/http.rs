@@ -44,10 +44,13 @@ impl Limiter {
 pub struct App {
     pub db: PgPool,
     pub client: reqwest::Client,
+    pub sms: Option<crate::sms::Config>,
+    pub mpesa: Option<Arc<crate::mpesa::Config>>,
     pub admin_key: String,
     pub partner_key: String,
     pub failures: Limiter,
     pub signups: Limiter,
+    pub emails: Limiter,
 }
 
 pub type AppState = Arc<App>;
@@ -223,11 +226,18 @@ pub async fn guard(State(app): State<AppState>, request: Request<Body>, next: Ne
         .filter(|k| !k.is_empty())
         .or_else(|| cookie(headers, SESSION_COOKIE));
     let actor = secret.map(|s| hash(s)[..12].to_owned()).unwrap_or_default();
-    let audit = (request.method() == Method::POST).then(|| request.uri().path().to_owned());
+    // A 401 is a failed guess only if something was guessed. The dashboard
+    // asks who is signed in on every load, and many users can share an address.
+    let guessing = secret.is_some() || request.uri().path() == "/auth/login";
+    let audit = (request.method() == Method::POST).then(|| {
+        let path = request.uri().path();
+        // The callback path contains a secret.
+        if path.starts_with("/mpesa/") { "/mpesa/callback".to_owned() } else { path.to_owned() }
+    });
 
     let response = next.run(request).await;
     let status = response.status();
-    if status == StatusCode::UNAUTHORIZED {
+    if status == StatusCode::UNAUTHORIZED && guessing {
         app.failures.count(&ip, minute, 1);
     }
     if let Some(path) = audit {
