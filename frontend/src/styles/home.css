@@ -59,3 +59,6 @@ input:focus{outline-color:#16A6A055;border-color:#16A6A0}
 .site-footer .footer-bottom{border-top:1px solid #34506a;margin-top:34px;padding-top:18px;display:flex;justify-content:space-between;gap:16px;color:#b6c5d4;font-size:12px}
 @media(max-width:760px){.site-footer .footer-grid{grid-template-columns:1fr 1fr;gap:26px}.site-footer .footer-about{grid-column:1/-1}.site-footer .footer-bottom{flex-direction:column}}
 @media(max-width:440px){.site-footer .footer-grid{grid-template-columns:1fr}}
+
+/* Add breathing room below the navigation before the homepage banner */
+.hero{margin-top:28px}
