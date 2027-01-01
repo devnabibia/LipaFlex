@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-const pages = ["home", "checkout", "help", "dashboard", "admin", "save", "verify", "reset"];
+const pages = ["home", "checkout", "help", "dashboard", "admin", "save", "verify", "reset", "contact"];
 const api = ["/auth", "/admin/", "/saving", "/goals", "/checkout-", "/plans", "/settlements", "/health"];
 
 export default defineConfig({

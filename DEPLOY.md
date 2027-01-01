@@ -9,7 +9,7 @@ The supported deployment path is Docker Compose on a Linux host with persistent 
 3. Start the application with `bash start.sh`.
 4. Enable HTTPS by setting `DOMAIN=your-domain.example` in `.env`, then run `docker compose --profile prod up -d`.
 5. Verify `https://your-domain.example/health` and test a full application lifecycle using sandbox/test data.
-6. Schedule `backup.sh` daily and copy encrypted backups off-host. Perform a restore test before accepting pilot traffic.
+6. Schedule `backup.sh` daily and copy encrypted backups off-host. Test each backup with `bash restore.sh backup-file.sql.gz`, which loads it into a temporary database and leaves live data alone. Add `--replace` to recover from it.
 
 ## Render container deployment
 
