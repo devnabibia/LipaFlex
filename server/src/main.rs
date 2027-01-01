@@ -190,3 +190,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::PAGES;
+
+    /// A served page that Vite does not build is a 404 in production, and the
+    /// content security policy silently blocks inline scripts.
+    #[test]
+    fn every_page_is_built_and_has_no_inline_script() {
+        let frontend = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../frontend"));
+        let vite = std::fs::read_to_string(frontend.join("vite.config.ts")).unwrap();
+        for (_, file) in PAGES {
+            let name = file.trim_end_matches(".html");
+            assert!(vite.contains(&format!("\"{name}\"")), "{file} is not a Vite input");
+            let html = std::fs::read_to_string(frontend.join(file)).unwrap();
+            for tag in html.split("<script").skip(1) {
+                let tag = tag.split('>').next().unwrap();
+                assert!(tag.contains("src="), "inline script in {file}");
+            }
+        }
+    }
+}

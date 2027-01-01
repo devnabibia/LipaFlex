@@ -5,6 +5,8 @@ on:
     branches: [master, "feature/**"]
   pull_request:
     branches: [master]
+  schedule:
+    - cron: "0 5 * * 1" # Mondays, 08:00 in Kenya
 
 permissions:
   contents: read
@@ -46,3 +48,27 @@ jobs:
         with:
           context: .
           push: false
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit frontend packages
+        run: npm audit --audit-level=high
+        working-directory: frontend
+      - name: Check ignored drivers are still not compiled
+        run: |
+          used=$(cargo tree --locked -e normal,build --prefix none)
+          ! grep -E '^(sqlx-mysql|sqlx-sqlite) ' <<< "$used"
+        working-directory: server
+      - name: Audit Rust crates
+        run: |
+          name=cargo-audit-x86_64-unknown-linux-musl-v0.22.1
+          curl -sfL "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.22.1/$name.tgz" | tar xz
+          "./$name/cargo-audit" audit
+          rm -r "$name"
+        working-directory: server
